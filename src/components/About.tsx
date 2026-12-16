@@ -47,8 +47,7 @@ export function About({ ready }: { ready: boolean }) {
           fieldwire
         </a>
         . i discovered my love for programming through my background in <em>applied mathematics</em>, my
-        passion for <em>design philosophy</em>, and my interest in <em>technology</em>. these days i'm
-        bringing the same eye for craft to the web.
+        passion for <em>design philosophy</em>, and my interest in <em>technology</em>.
       </p>
     </section>
   );

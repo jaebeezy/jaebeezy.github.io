@@ -6,7 +6,6 @@ import { Cursor } from "./components/Cursor";
 import { Hero } from "./components/Hero";
 import { About } from "./components/About";
 import { Marquee } from "./components/Marquee";
-import { Skills } from "./components/Skills";
 import { Contact } from "./components/Contact";
 import { Footer } from "./components/Footer";
 
@@ -35,7 +34,6 @@ export default function App() {
             <Hero ready={ready} />
             <About ready={ready} />
             <Marquee />
-            <Skills />
             <Contact ready={ready} />
           </main>
           <Footer />

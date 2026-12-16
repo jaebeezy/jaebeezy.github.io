@@ -29,7 +29,7 @@ export function Contact({ ready }: { ready: boolean }) {
 
   return (
     <section className="contact" ref={root}>
-      <p className="section-label mono">(03) — contact</p>
+      <p className="section-label mono">(02) — contact</p>
       <h2 className="contact__title">
         let's
         <br />

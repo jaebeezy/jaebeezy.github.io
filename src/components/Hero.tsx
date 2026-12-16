@@ -2,6 +2,7 @@ import { Suspense, lazy, useRef } from "react";
 import { MOTION_OK, SplitText, gsap, useGSAP } from "../lib/gsap";
 import { RESUME_URL } from "../data";
 import { Magnetic } from "./Magnetic";
+import { NycClock } from "./NycClock";
 
 // three.js is heavy, so the cat loads in its own chunk after the page is up.
 const Cat = lazy(() => import("./Cat"));
@@ -50,7 +51,9 @@ export function Hero({ ready }: { ready: boolean }) {
     <section className="hero" ref={root}>
       <div className="hero__top mono">
         <span className="hero__reveal">software engineer</span>
-        <span className="hero__reveal">📍 brooklyn, NYC</span>
+        <span className="hero__reveal hero__where">
+          📍 brooklyn, NYC <NycClock />
+        </span>
       </div>
 
       <span className="hero__kr" aria-hidden="true" data-speed="0.8">
