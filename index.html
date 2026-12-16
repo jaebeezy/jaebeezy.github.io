@@ -1,139 +1,24 @@
-<!DOCTYPE html>
-<html lang="en" class="no-js">
+<!doctype html>
+<html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <title>999</title>
-    <meta name="description" content="" />
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="images/peace.png" />
-    <link rel="stylesheet" href="style.css" />
+    <title>Jae Young — software engineer</title>
+    <meta name="description" content="Jae Young is a design-minded software engineer in New York City, building for iOS and the web." />
+    <meta property="og:title" content="Jae Young — software engineer" />
+    <meta property="og:description" content="Design-minded engineer in NYC. iOS, React, TypeScript, motion." />
+    <meta property="og:url" content="https://jae-young.com/" />
+    <meta name="theme-color" content="#f3efe6" />
+    <link rel="icon" href="/images/peace.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://use.fontawesome.com/releases/v5.0.10/css/all.css"
-      integrity="sha384-+d0P83n9kaQMCwj8F4RJB66tzIwOKmrdb46+porD/OvrJ+37WqIM7UoBtwHO6Nlg"
-      crossorigin="anonymous"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Nanum+Myeongjo:wght@400;700;800&display=swap"
     />
-    <script>
-      if ("IntersectionObserver" in window) {
-        document.documentElement.classList.remove("no-js");
-      }
-    </script>
   </head>
-
   <body>
-    <section id="intro">
-      <div class="intro-content">
-        <h1>hi, i'm Jae Young</h1>
-        <div class="underline"></div>
-        <p>- but you can just call me Jae ✌️</p>
-        <p>
-          i am a software engineer based in new york city. previously built
-          things in iOS at
-          <a
-            href="https://apps.apple.com/us/app/fieldwire-construction-app/id780165517"
-            target="_blank"
-            rel="noopener noreferrer"
-            >fieldwire</a
-          >. i discovered my love for programming through my background in
-          <em>applied mathematics</em>, my passion in
-          <em>design philosophy</em>, and my interests in <em>technology</em>.
-        </p>
-
-        <p>
-          <a
-            href="https://docs.google.com/document/d/1v2IGFh02mToen-nGwlNMKEI0G7C10LtrTYYfHjQHBpY/edit?usp=sharing"
-            target="_blank"
-            rel="noopener noreferrer"
-            >resume</a
-          >
-        </p>
-      </div>
-    </section>
-
-    <section id="skills">
-      <div class="skills-content">
-        <h1 style="text-align: center">👨🏻‍💻</h1>
-        <div class="underline"></div>
-
-        <div class="score lang-score">
-          <h2>frameworks i use a lot</h2>
-          <div class="score-bar" title="languages">
-            <div class="score-bar-fill"></div>
-          </div>
-          <div class="list-container">
-            <div>
-              <p>UIKit</p>
-              <p>SwiftUI</p>
-              <p>Observation</p>
-              <p>CoreData</p>
-              <p>XCTest</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="score fra-score">
-          <h2>tools & tech</h2>
-          <div class="score-bar" title="technologies">
-            <div class="score-bar-fill"></div>
-          </div>
-          <div class="list-container">
-            <div>
-              <p>git</p>
-              <p>cocoapods/spm</p>
-              <p>circleci</p>
-              <p>jira</p>
-              <p>figma</p>
-              <p>notion (best thing since sliced bread)</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="score tech-score">
-          <h2>education</h2>
-          <div class="score-bar" title="education">
-            <div class="score-bar-fill"></div>
-          </div>
-          <div class="list-container">
-            <div>
-              <p>bachelors of arts in computer science</p>
-              <p>new jersey institute of technology</p>
-            </div>
-          </div>
-        </div>
-
-    </section>
-
-    <section id="intro">
-      <div class="intro-content">
-        <div class="col">
-          <h1 style="text-align: center">👋</h1>
-          <div class="underline"></div>
-          <div class="goodbye">
-            <p>feel free to reach out below — looking forward to it :)</p>
-            <p>
-              <a href="mailto:jaeyoung9choi@gmail.com"
-                ><i class="far fa-envelope fa-2x"></i
-              ></a>
-              <a
-                href="http://github.com/jaebeezy"
-                target="_blank"
-                rel="noopener noreferrer"
-                ><i class="fab fa-github fa-2x"></i
-              ></a>
-              <a
-                href="https://open.spotify.com/user/126332512?si=ec00b95e136b45bb"
-                target="_blank"
-                rel="noopener noreferrer"
-                ><i class="fab fa-spotify fa-2x"></i
-              ></a>
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div id="footer">+999 재영 &copy; 2020</div>
-
-    <script src="script.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
