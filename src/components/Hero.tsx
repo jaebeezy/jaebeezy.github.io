@@ -50,7 +50,6 @@ export function Hero({ ready }: { ready: boolean }) {
   return (
     <section className="hero" ref={root}>
       <div className="hero__top mono">
-        <span className="hero__reveal">software engineer</span>
         <span className="hero__reveal hero__where">
           📍 brooklyn, NYC <NycClock />
         </span>
@@ -80,9 +79,6 @@ export function Hero({ ready }: { ready: boolean }) {
             </a>
           </Magnetic>
         </div>
-        <span className="hero__reveal hero__scroll mono">
-          scroll <i />
-        </span>
       </div>
     </section>
   );
