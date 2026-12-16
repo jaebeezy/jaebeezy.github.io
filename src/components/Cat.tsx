@@ -1,7 +1,28 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, events as createPointerEvents, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { MOTION_OK, gsap } from "../lib/gsap";
+import { setCursorLabel } from "../lib/cursor";
+
+/** Text shown in the custom cursor while hovering the cat. */
+const HOVER_LABEL = "pet nana";
+
+/**
+ * R3F's built-in pointer math assumes the canvas fills the window when events come
+ * from another element. This measures against the canvas's live position instead,
+ * so hit-testing stays accurate for a small canvas and while the page scrolls.
+ */
+const canvasEvents: typeof createPointerEvents = (store) => ({
+  ...createPointerEvents(store),
+  compute(event, state) {
+    const rect = state.gl.domElement.getBoundingClientRect();
+    state.pointer.set(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1,
+    );
+    state.raycaster.setFromCamera(state.pointer, state.camera);
+  },
+});
 
 const FUR = "#ffb52e";
 const PINK = "#f49ab0";
@@ -17,10 +38,11 @@ interface HeadProps {
   spin: RefObject<THREE.Group | null>;
   ready: boolean;
   animate: boolean;
+  onPet: () => void;
 }
 
 /** The cat head, built from primitives so it can be lit, rotated and animated in real 3D. */
-function CatHead({ pointer, spin, ready, animate }: HeadProps) {
+function CatHead({ pointer, spin, ready, animate, onPet }: HeadProps) {
   const look = useRef<THREE.Group>(null);
   const eyeL = useRef<THREE.Mesh>(null);
   const eyeR = useRef<THREE.Mesh>(null);
@@ -93,7 +115,21 @@ function CatHead({ pointer, spin, ready, animate }: HeadProps) {
   const ink = <meshStandardMaterial color={INK} roughness={0.15} />;
 
   return (
-    <group ref={spin} scale={animate ? 0 : 1}>
+    // These events come from raycasting the actual meshes, so they fire only
+    // when the pointer is over the cat itself, not the empty canvas around it.
+    <group
+      ref={spin}
+      scale={animate ? 0 : 1}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setCursorLabel(HOVER_LABEL);
+      }}
+      onPointerOut={() => setCursorLabel(null)}
+      onClick={(e) => {
+        e.stopPropagation();
+        onPet();
+      }}
+    >
       <group ref={look}>
         {/* head */}
         <mesh scale={[1.1, 0.95, 0.95]}>
@@ -179,6 +215,8 @@ export default function Cat({ ready }: { ready: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const pointer = useRef<Pointer>(null);
   const spin = useRef<THREE.Group>(null);
+  // Read once: the app root always exists by the time this lazy chunk renders.
+  const [eventRoot] = useState(() => document.getElementById("root")!);
   const [visible, setVisible] = useState(true);
   const [animate] = useState(() => window.matchMedia(MOTION_OK).matches);
 
@@ -194,6 +232,7 @@ export default function Cat({ ready }: { ready: boolean }) {
     return () => {
       window.removeEventListener("pointermove", move);
       io.disconnect();
+      setCursorLabel(null);
     };
   }, []);
 
@@ -207,18 +246,22 @@ export default function Cat({ ready }: { ready: boolean }) {
   };
 
   return (
-    <div className="cat" ref={root} onClick={twirl} data-cursor="pet" aria-hidden="true">
+    <div className="cat" ref={root} aria-hidden="true">
       <Canvas
         dpr={[1, 2]}
         flat
-        camera={{ position: [0, 0, 6.5], fov: 32 }} 
+        camera={{ position: [0, 0, 6.5], fov: 32 }}
         gl={{ alpha: true, antialias: true }}
         frameloop={animate && visible ? "always" : "demand"}
+        // The canvas ignores the mouse (see .cat in styles.css) so it never blocks the
+        // page under it; pointer events are read from the app root instead.
+        eventSource={eventRoot}
+        events={canvasEvents}
       >
         <ambientLight intensity={1.1} />
         <directionalLight position={[-3, 4, 5]} intensity={1.9} />
         <directionalLight position={[3, 1, -4]} intensity={1.2} color="#ffe2b8" />
-        <CatHead pointer={pointer} spin={spin} ready={ready} animate={animate} />
+        <CatHead pointer={pointer} spin={spin} ready={ready} animate={animate} onPet={twirl} />
       </Canvas>
       <span className="cat__shadow" />
     </div>

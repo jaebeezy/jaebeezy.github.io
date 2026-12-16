@@ -536,6 +536,12 @@ button {
   width: 100%;
   height: 100%;
 }
+/* The square canvas is much bigger than the cat, so it must not catch the mouse:
+   hover/click are detected on the 3D meshes instead (see Cat.tsx). */
+.hero__cat,
+.hero__cat * {
+  pointer-events: none;
+}
 .cat canvas {
   display: block;
 }
