@@ -30,11 +30,6 @@ export function Contact({ ready }: { ready: boolean }) {
   return (
     <section className="contact" ref={root}>
       <p className="section-label mono">(02) — contact</p>
-      <h2 className="contact__title">
-        let's
-        <br />
-        talk.
-      </h2>
       <p className="contact__lede">feel free to reach out below — looking forward to it :)</p>
 
       <ul className="contact__links">

@@ -321,12 +321,6 @@ button {
   flex-direction: column;
   justify-content: center;
 }
-.contact__title {
-  font-size: clamp(4.5rem, 17vw, 17rem);
-  font-weight: 800;
-  line-height: 0.85;
-  letter-spacing: -0.05em;
-}
 .contact__lede {
   margin: 2.5rem 0 4rem;
   font-size: clamp(1rem, 1.6vw, 1.35rem);
