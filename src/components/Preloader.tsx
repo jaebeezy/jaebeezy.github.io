@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { gsap, useGSAP } from "../lib/gsap";
 
-/** Counts 000 → 999 (a nod to the old "+999" mark), then wipes up off the screen. */
 export function Preloader({ onDone }: { onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
 
@@ -41,7 +40,6 @@ export function Preloader({ onDone }: { onDone: () => void }) {
   return (
     <div className="preloader" ref={root} aria-hidden="true">
       <div className="preloader__inner">
-        <span className="mono">jae young — portfolio</span>
         <span className="preloader__count">000</span>
         <div className="preloader__bar">
           <span />

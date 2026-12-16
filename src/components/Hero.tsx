@@ -42,6 +42,17 @@ export function Hero({ ready }: { ready: boolean }) {
           ease: "none",
           scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
         });
+
+        // The dot art is strongest behind the hero, then recedes so later text stays readable.
+        gsap.fromTo(
+          ".dot-bg",
+          { opacity: 0.8 },
+          {
+            opacity: 0.22,
+            ease: "none",
+            scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
+          },
+        );
       });
     },
     { scope: root, dependencies: [ready] },

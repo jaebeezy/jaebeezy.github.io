@@ -98,6 +98,20 @@ button {
   display: inline-block;
 }
 
+/* ---------- dot art background ---------- */
+
+/* Fixed behind all content. z-index -1 still paints above the page's cream
+   background, because that background belongs to the root canvas. */
+.dot-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.22; /* the hero raises this while it's on screen (Hero.tsx) */
+}
+
 /* ---------- cursor ---------- */
 
 .has-cursor,

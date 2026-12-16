@@ -3,6 +3,7 @@ import { ScrollSmoother, ScrollTrigger, prefersReducedMotion } from "./lib/gsap"
 import { Preloader } from "./components/Preloader";
 import { SmoothScroll } from "./components/SmoothScroll";
 import { Cursor } from "./components/Cursor";
+import { DotBackground } from "./components/DotBackground";
 import { Hero } from "./components/Hero";
 import { About } from "./components/About";
 import { Marquee } from "./components/Marquee";
@@ -26,6 +27,7 @@ export default function App() {
     <>
       {!reduced && <Preloader onDone={handleDone} />}
       <Cursor />
+      <DotBackground src="/images/background.webp" />
       <div id="smooth-wrapper">
         {/* Rendered before the content so the smoother exists before any ScrollTrigger. */}
         <SmoothScroll />
