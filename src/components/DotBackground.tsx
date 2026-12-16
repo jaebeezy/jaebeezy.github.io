@@ -37,6 +37,11 @@ interface ColorGroup {
 /** How far (px) around the cursor dots swell and part. */
 const LENS = 170;
 
+/** On touch devices: redraw at most this often (ms). ~30fps is plenty for a slow wave. */
+const TOUCH_FRAME_MS = 33;
+/** Pause the wave this long (ms) after the last scroll, so scrolling gets the whole frame. */
+const SCROLL_REST_MS = 150;
+
 /**
  * Halftone dot art behind the whole site.
  *
@@ -61,6 +66,8 @@ export function DotBackground({
     const canvas = ref.current!;
     const ctx = canvas.getContext("2d")!;
     const animate = window.matchMedia(MOTION_OK).matches;
+    // Phones and tablets: no cursor (so no lens), weaker GPUs, high-density screens.
+    const touch = window.matchMedia("(pointer: coarse)").matches;
 
     let w = 0;
     let size = cell; // the grid spacing in use: changes between desktop and mobile
@@ -68,10 +75,15 @@ export function DotBackground({
     let cols = 0;
     let rows = 0;
     let dark = new Float32Array(0);
+    // Each dot's centre, worked out once per resample instead of on every frame.
+    let xs = new Float32Array(0);
+    let ys = new Float32Array(0);
     let groups: ColorGroup[] = [];
     let narrow = false;
     let raf = 0;
     let loaded = false;
+    let lastFrame = 0;
+    let lastScroll = -1e4;
     // Raw pointer, plus a smoothed copy so the lens glides instead of snapping.
     const pointer = { x: -1e4, y: -1e4, sx: -1e4, sy: -1e4 };
 
@@ -80,9 +92,12 @@ export function DotBackground({
 
     /** Re-sample the image into the dot grid (on load and on resize). */
     const sample = () => {
-      w = window.innerWidth;
-      h = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Measure the canvas, not the window: its CSS height is the phone's largest
+      // viewport, which stays put while the address bar slides in and out.
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      // 1.5x on touch screens: dots this small look the same, at ~half the pixels of 2x.
+      const dpr = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 2);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -113,6 +128,8 @@ export function DotBackground({
       const px = o.getImageData(0, 0, cols, rows).data;
       const n = cols * rows;
       dark = new Float32Array(n);
+      xs = new Float32Array(n);
+      ys = new Float32Array(n);
       // Bucket similar shades together and average the real colors in each, so drawing
       // costs one fill per bucket instead of one per dot. Color mode uses 3 bits per
       // channel (≤512 buckets); gray mode uses 24 brightness levels.
@@ -122,6 +139,9 @@ export function DotBackground({
         const g = px[i * 4 + 1];
         const b = px[i * 4 + 2];
         const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        const c = i % cols;
+        xs[i] = c * size + size / 2;
+        ys[i] = ((i - c) / cols) * size + size / 2;
         if (tone === "ink") {
           // Ink only: size carries everything, so stretch the contrast harder.
           const d = Math.min(1, Math.max(0, (1 - lum - 0.06) / 0.82));
@@ -180,16 +200,22 @@ export function DotBackground({
           const i = group.cells[j];
           const d = dark[i];
           if (d < 0.02) continue;
-          const c = i % cols;
-          const r = (i - c) / cols;
-          let x = c * size + size / 2;
-          let y = r * size + size / 2;
+          let x = xs[i];
+          let y = ys[i];
           let rad = d * maxR;
 
           if (animate) {
             // A slow wave rolling through the image, so it gently breathes.
             rad *= 1 - wave + wave * Math.sin(x * 0.018 + y * 0.011 + t * 0.0009) * Math.cos(y * 0.016 - t * 0.0006);
 
+            if (touch) {
+              // No cursor on touch screens, so skip the lens entirely.
+              if (rad >= 0.35) {
+                ctx.moveTo(x + rad, y);
+                ctx.arc(x, y, rad, 0, Math.PI * 2);
+              }
+              continue;
+            }
             const dx = x - pointer.sx;
             const dy = y - pointer.sy;
             const dist2 = dx * dx + dy * dy;
@@ -212,8 +238,13 @@ export function DotBackground({
     };
 
     const loop = (t: number) => {
-      draw(t);
       raf = requestAnimationFrame(loop);
+      // While the page is scrolling, hold the current frame: the canvas is fixed, so
+      // nothing looks frozen, and the scroll gets the whole frame budget.
+      if (t - lastScroll < SCROLL_REST_MS) return;
+      if (touch && t - lastFrame < TOUCH_FRAME_MS) return;
+      lastFrame = t;
+      draw(t);
     };
 
     img.onload = () => {
@@ -227,7 +258,10 @@ export function DotBackground({
     const onResize = () => {
       clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
-        if (!loaded) return;
+        // Rebuilding the grid is the most expensive thing this component does. Phones
+        // fire "resize" when the address bar moves, but the canvas size doesn't change
+        // then (see .dot-bg), so skip it.
+        if (!loaded || (canvas.clientWidth === w && canvas.clientHeight === h)) return;
         sample();
         if (!animate) draw(0);
       }, 120);
@@ -236,12 +270,16 @@ export function DotBackground({
       pointer.x = e.clientX;
       pointer.y = e.clientY;
     };
+    const onScroll = () => {
+      lastScroll = performance.now();
+    };
     const onLeave = () => {
       pointer.x = pointer.y = -1e4;
     };
 
     window.addEventListener("resize", onResize);
     window.addEventListener("pointermove", onMove);
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
       cancelAnimationFrame(raf);
@@ -249,6 +287,7 @@ export function DotBackground({
       img.onload = null;
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     };
   }, [src, cell, focusX, focusY, color, tone, mobileBreakpoint, mobileCell]);

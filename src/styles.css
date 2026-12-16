@@ -104,9 +104,13 @@ button {
    background, because that background belongs to the root canvas. */
 .dot-bg {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  /* The *largest* viewport height: it doesn't change when a phone's address bar
+     slides in and out while scrolling, so the dots never have to be rebuilt mid-scroll. */
+  height: 100vh;
+  height: 100lvh;
   z-index: -1;
   pointer-events: none;
   opacity: 0.22; /* the hero raises this while it's on screen (Hero.tsx) */

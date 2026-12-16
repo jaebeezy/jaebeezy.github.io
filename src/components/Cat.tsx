@@ -248,7 +248,9 @@ export default function Cat({ ready }: { ready: boolean }) {
   return (
     <div className="cat" ref={root} aria-hidden="true">
       <Canvas
-        dpr={[1, 2]}
+        // Phones have 3x screens; rendering WebGL at 1.5x looks the same at this size
+        // and is about half the pixels of 2x.
+        dpr={window.matchMedia("(pointer: coarse)").matches ? [1, 1.5] : [1, 2]}
         flat
         camera={{ position: [0, 0, 6.5], fov: 32 }}
         gl={{ alpha: true, antialias: true }}

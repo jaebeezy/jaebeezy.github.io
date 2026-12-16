@@ -13,7 +13,9 @@ export function SmoothScroll() {
         content: "#smooth-content",
         smooth: 1.2,
         effects: true, // enables data-speed / data-lag parallax attributes
-        smoothTouch: 0.1,
+        // Phones scroll natively: smoothing touch scrolling fights the OS's own momentum
+        // and costs a lot of main-thread work. data-speed parallax still works.
+        smoothTouch: false,
       });
       smoother.paused(true); // stays locked until the preloader lifts
       return () => smoother.kill();
