@@ -23,7 +23,7 @@ export function Hero({ ready }: { ready: boolean }) {
         gsap
           .timeline({ defaults: { ease: "expo.out" } })
           .from(split.chars, { yPercent: 115, rotate: 6, duration: 1.5, stagger: 0.035 })
-          .from(".hero__kr span", { yPercent: 100, opacity: 0, duration: 1.4, stagger: 0.12 }, 0.25)
+          .from(".hero__kr span", { clipPath: "inset(100% 0 0 0)", y: 30, duration: 1.4, stagger: 0.12 }, 0.25)
           .from(".hero__reveal", { y: 24, opacity: 0, duration: 1.1, stagger: 0.07 }, 0.5);
 
         // Playful: each letter hops when the pointer brushes it.
@@ -50,8 +50,7 @@ export function Hero({ ready }: { ready: boolean }) {
     <section className="hero" ref={root}>
       <div className="hero__top mono">
         <span className="hero__reveal">software engineer</span>
-        <span className="hero__reveal">new york city</span>
-        <span className="hero__reveal">ios · design · web</span>
+        <span className="hero__reveal">📍 brooklyn, NYC</span>
       </div>
 
       <span className="hero__kr" aria-hidden="true" data-speed="0.8">
@@ -66,13 +65,11 @@ export function Hero({ ready }: { ready: boolean }) {
       </div>
 
       <h1 className="hero__title">
-        hi, i'm
-        <br />
         Jae Young
       </h1>
 
       <div className="hero__bottom">
-        <p className="hero__reveal hero__sub">but you can just call me Jae ✌️</p>
+        <p className="hero__reveal hero__sub">✌️</p>
         <div className="hero__reveal">
           <Magnetic>
             <a className="pill" href={RESUME_URL} target="_blank" rel="noopener noreferrer" data-cursor="cv">

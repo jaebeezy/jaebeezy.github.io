@@ -182,7 +182,7 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  overflow: hidden;
+  overflow-x: clip; /* hide sideways overflow only, so parallax isn't cut off vertically */
 }
 .hero__top {
   display: flex;
@@ -209,7 +209,6 @@ button {
   color: transparent;
   -webkit-text-stroke: 1px var(--ink);
   display: flex;
-  overflow: hidden;
 }
 .hero__kr span {
   display: block;
@@ -521,13 +520,15 @@ button {
   margin-bottom: -0.14em;
 }
 
+.hero__title > div { padding: 0.15em 0.1em; margin: -0.15em -0.1em; }
+
 /* ---------- 3d cat ---------- */
 
 .hero__cat {
   position: absolute;
-  top: 12%;
-  right: calc(var(--gutter) + 13vw);
-  width: clamp(200px, 28vw, 420px);
+  top: 22%;
+  right: calc(var(--gutter) + 9vw);
+  width: clamp(260px, 42vw, 1000px); /* the middle value sets the size */
   aspect-ratio: 1;
 }
 .cat {

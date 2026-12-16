@@ -211,7 +211,7 @@ export default function Cat({ ready }: { ready: boolean }) {
       <Canvas
         dpr={[1, 2]}
         flat
-        camera={{ position: [0, 0, 4.6], fov: 32 }}
+        camera={{ position: [0, 0, 6.5], fov: 32 }} 
         gl={{ alpha: true, antialias: true }}
         frameloop={animate && visible ? "always" : "demand"}
       >
