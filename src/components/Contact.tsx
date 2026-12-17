@@ -28,7 +28,7 @@ export function Contact({ ready }: { ready: boolean }) {
 
   return (
     <section className="view contact" ref={root}>
-      <p className="contact__lede">feel free to reach out below — looking forward to it :)</p>
+      <p className="contact__lede">Looking forward to hearing from you.</p>
 
       <ul className="rows">
         {contactLinks.map((link) => (

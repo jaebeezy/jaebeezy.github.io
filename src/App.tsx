@@ -40,11 +40,20 @@ export default function App() {
   const [navHome, setNavHome] = useState(route === "home");
   const navHomeRef = useRef(navHome);
   const navFadeIn = useRef(false);
+  // A nav move waiting for the view swap (see placeNav).
+  const navWaiting = useRef<(() => void) | null>(null);
 
   /** Fade the nav out where it is, move it to where the current target wants it, fade it in. */
   const placeNav = useCallback(() => {
     const move = () => {
       const want = target.current === "home";
+      // Coming home while the old page is still animating out: the stage is still as tall as
+      // that page, so the nav would land above it and then drop once the name replaces it.
+      // Wait for the swap and put the nav in place along with the name instead.
+      if (want && leaving.current) {
+        navWaiting.current = move;
+        return;
+      }
       if (want === navHomeRef.current) {
         // Changed our mind mid-fade (e.g. home → about → home): stay put, just come back.
         gsap.to(".nav", { autoAlpha: 1, duration: 0.25, ease: "power1.out", overwrite: true });
@@ -74,6 +83,9 @@ export default function App() {
       setView(target.current);
       setVisit((v) => v + 1);
       window.scrollTo(0, 0);
+      const pendingNav = navWaiting.current;
+      navWaiting.current = null;
+      pendingNav?.();
     };
     const parts = viewRef.current?.querySelectorAll(":scope > * > *");
     if (!parts?.length || !window.matchMedia(MOTION_OK).matches) return swap();

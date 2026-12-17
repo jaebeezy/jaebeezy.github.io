@@ -24,16 +24,16 @@ export function About({ ready }: { ready: boolean }) {
   return (
     <section className="view about" ref={root}>
       <p className="about__text">
-        i'm a software engineer based in new york city. previously i built things in iOS at{" "}
+        I'm a software engineer based in NYC. Previously I built things in iOS at{" "}
         <a
           href="https://apps.apple.com/us/app/fieldwire-construction-app/id780165517"
           target="_blank"
           rel="noopener noreferrer"
           data-cursor="app ↗"
         >
-          fieldwire
+          Fieldwire
         </a>
-        . i discovered my love for programming through my background in <em>applied mathematics</em>, my
+        . I discovered my love for programming through my background in <em>applied mathematics</em>, my
         passion for <em>design philosophy</em>, and my interest in <em>technology</em>.
       </p>
       <dl className="facts mono">

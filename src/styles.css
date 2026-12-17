@@ -1,11 +1,13 @@
 :root {
+  /* The page nav's text size, shared with the top bar so the bar can reserve room for it. */
+  --nav-size: clamp(1.6rem, 3.2vw, 2.8rem);
   --paper: #f3efe6;
   --ink: #141311;
   --muted: #7a756b;
   --line: rgba(20, 19, 17, 0.16);
   --accent: #1ab000; /* the green from the original site */
   --serif: "Nanum Myeongjo", "Times New Roman", serif;
-  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --mono: "Roboto Mono", ui-monospace, monospace;
   --gutter: clamp(1.25rem, 4vw, 3rem);
 }
 
@@ -198,6 +200,9 @@ button {
   flex-wrap: wrap;
   gap: 1rem;
   color: var(--muted);
+  /* Always as tall as the nav's line (1.08 line-height), even on home where the nav isn't
+     up here, so the clock doesn't shift vertically when the nav moves in or out. */
+  min-height: calc(var(--nav-size) * 1.08);
 }
 /* Same paper tags as the nav, so the small text survives the dot art. */
 .shell__top > * {
@@ -224,6 +229,11 @@ button {
   .shell__top > nav {
     order: 3;
     flex-basis: 100%;
+  }
+  /* Here the nav gets a row of its own below the clock, so its height doesn't move the clock row. */
+  .shell__top {
+    min-height: 0;
+    align-content: flex-start;
   }
 }
 /* The clock tag inverts on hover, like the resume pill and the current nav tag. */
@@ -320,37 +330,31 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25em 0.45em;
-  font-size: clamp(1.6rem, 3.2vw, 2.8rem);
+  font-size: var(--nav-size);
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.03em;
 }
-/* Each link is a paper tag laid over the dot art, so it stays readable on any part of the picture. */
+/* Just the words: no box. */
 .nav a {
   display: inline-flex;
   align-items: baseline;
-  padding: 0.04em 0.22em 0.1em;
-  background: var(--paper);
   color: var(--ink);
-  transition: color 0.4s, background 0.4s, transform 0.5s cubic-bezier(0.77, 0, 0.18, 1);
+  transition: transform 0.5s cubic-bezier(0.77, 0, 0.18, 1);
 }
 .nav a:hover {
   transform: translateY(-0.12em); /* a small lift (links sit side by side, so no sideways nudge) */
 }
-/* The current page is an inked tag. */
-.nav a.is-active {
-  background: var(--ink);
-  color: var(--paper);
-}
-/* The slash tips over on hover and on the current page. */
+/* The selected page is marked only by its slash tipping over. */
 .nav__slash {
   display: inline-block;
   font-weight: 400;
   margin-right: 0.04em;
   transition: transform 0.5s cubic-bezier(0.77, 0, 0.18, 1);
 }
-.nav a:hover .nav__slash,
-.nav a.is-active .nav__slash {
+.nav a.is-active .nav__slash,
+.is-home .nav a:hover .nav__slash {
+  /* On home nothing is selected, so hover can borrow the tilt as a preview. */
   transform: rotate(25deg);
 }
 
@@ -412,11 +416,20 @@ button {
   margin-bottom: 0.4em;
 }
 
-/* ---------- rows: the lists in /work and /contact ---------- */
+/* ---------- rows: the links in /contact ---------- */
 
 .rows {
   list-style: none;
   border-bottom: 1px solid var(--ink);
+}
+/* Desktop: the rows (and their hover bars) span the left half only, but never get
+   narrower than their text (the email needs ~540px), so nothing spills out. */
+@media (min-width: 900px) {
+  .rows {
+    width: 50%;
+    min-width: max-content;
+    max-width: 100%;
+  }
 }
 .rows a {
   position: relative;
@@ -462,6 +475,47 @@ button {
   }
   .rows a .mono {
     grid-column: 1 / -1;
+  }
+}
+
+/* ---------- work: a plain list of what I use ---------- */
+
+.stack {
+  border-bottom: 1px solid var(--ink);
+}
+@media (min-width: 900px) {
+  .stack {
+    width: 50%;
+  }
+}
+.stack__group {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.1rem 0.75rem;
+  border-top: 1px solid var(--ink);
+}
+/* Same mono as elsewhere, minus the uppercase, so "iOS" stays "iOS". */
+.stack__label {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--ink); /* muted grey got lost in the dot art */
+}
+.stack__items {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15em 0.8em;
+  font-size: clamp(1.25rem, 2.2vw, 1.9rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+@media (max-width: 600px) {
+  .stack__group {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
   }
 }
 
