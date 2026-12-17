@@ -24,17 +24,13 @@ export function About({ ready }: { ready: boolean }) {
   return (
     <section className="view about" ref={root}>
       <p className="about__text">
-        I'm a software engineer based in NYC. Previously I built things in iOS at{" "}
-        <a
-          href="https://apps.apple.com/us/app/fieldwire-construction-app/id780165517"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-cursor="app ↗"
-        >
-          Fieldwire
-        </a>
-        . I discovered my love for programming through my background in <em>applied mathematics</em>, my
-        passion for <em>design philosophy</em>, and my interest in <em>technology</em>.
+        Jae is originally born in Seoul, South Korea and is now based in New York City. 
+        <br />
+        <br />
+        He discovered his love for programming through his background in applied mathemtics, his passion for design philosophy, and his interest in technology. 
+        <br />
+        <br />
+        In his free time he enjoys pulling espresso shorts, playing the bass, and logging movies on letterboxd.
       </p>
       <dl className="facts mono">
         {facts.map((f) => (

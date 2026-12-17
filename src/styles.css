@@ -218,6 +218,7 @@ button {
 .shell__top > nav {
   background: none;
   padding: 0;
+  margin-left: 1.5rem;
   margin-right: auto;
 }
 .shell__top .nav {
@@ -572,4 +573,28 @@ button {
     left: var(--gutter);
     width: 58vw;
   }
+}
+
+/* ---------- pet counter: the spinning sign that pops up when Nana is pet ---------- */
+
+.pet-counter {
+  position: fixed;
+  z-index: 20; /* above the page, below the cursor, grain and preloader */
+  /* Lets every click through, margin included; the orb itself still gets clicked to pop it,
+     because its pointer events are read from the page (see PetCounter). */
+}
+.pet-counter,
+.pet-counter * {
+  pointer-events: none;
+}
+.pet-counter canvas {
+  display: block;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

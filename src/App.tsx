@@ -11,11 +11,12 @@ import { Hero } from "./components/Hero";
 import { About } from "./components/About";
 import { Work } from "./components/Work";
 import { Contact } from "./components/Contact";
+import { Nana } from "./components/Nana";
 
 // three.js is heavy, so the cat loads in its own chunk after the page is up.
 const Cat = lazy(() => import("./components/Cat"));
 
-const VIEWS = { home: Hero, about: About, work: Work, contact: Contact };
+const VIEWS = { home: Hero, about: About, work: Work, contact: Contact, nana: Nana };
 
 export default function App() {
   const [reduced] = useState(prefersReducedMotion);
@@ -94,12 +95,23 @@ export default function App() {
     gsap.to(parts, { y: -28, opacity: 0, duration: 0.35, stagger: 0.04, ease: "power2.in", onComplete: swap });
   }, [placeNav]);
 
+  /** Go to a page from code (adds a history entry, so Back works). */
+  const navigate = useCallback(
+    (next: Route) => {
+      if (next !== target.current) history.pushState(null, "", pathFor(next));
+      show(next);
+    },
+    [show],
+  );
+
   const go = (e: MouseEvent, next: Route) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    if (next !== target.current) history.pushState(null, "", pathFor(next));
-    show(next);
+    navigate(next);
   };
+
+  // Nana's 7th pet opens the secret page.
+  const openSecret = useCallback(() => navigate("nana"), [navigate]);
 
   useEffect(() => {
     // Browser back/forward buttons.
@@ -192,7 +204,7 @@ export default function App() {
 
         <div className="shell__cat">
           <Suspense fallback={null}>
-            <Cat ready={ready} />
+            <Cat ready={ready} onSecret={openSecret} />
           </Suspense>
         </div>
 

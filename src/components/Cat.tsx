@@ -1,28 +1,18 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Canvas, events as createPointerEvents, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { MOTION_OK, gsap } from "../lib/gsap";
 import { setCursorLabel } from "../lib/cursor";
+import { canvasEvents } from "../lib/canvasEvents";
+import { PetCounter } from "./PetCounter";
+
+/** Where the pet count is kept between visits (per browser). */
+const PETS_KEY = "nana-pets";
+/** The pet that opens the secret /nana page. */
+const SECRET_PET = 7;
 
 /** Text shown in the custom cursor while hovering the cat. */
 const HOVER_LABEL = "pet nana";
-
-/**
- * R3F's built-in pointer math assumes the canvas fills the window when events come
- * from another element. This measures against the canvas's live position instead,
- * so hit-testing stays accurate for a small canvas and while the page scrolls.
- */
-const canvasEvents: typeof createPointerEvents = (store) => ({
-  ...createPointerEvents(store),
-  compute(event, state) {
-    const rect = state.gl.domElement.getBoundingClientRect();
-    state.pointer.set(
-      ((event.clientX - rect.left) / rect.width) * 2 - 1,
-      -((event.clientY - rect.top) / rect.height) * 2 + 1,
-    );
-    state.raycaster.setFromCamera(state.pointer, state.camera);
-  },
-});
 
 const FUR = "#ffb52e";
 const PINK = "#f49ab0";
@@ -215,7 +205,14 @@ function CatHead({ pointer, spin, ready, animate, active, onPet }: HeadProps) {
 }
 
 /** A 3D cat that turns to face your cursor. Click it for a spin. */
-export default function Cat({ ready, active = true }: { ready: boolean; active?: boolean }) {
+interface CatProps {
+  ready: boolean;
+  active?: boolean;
+  /** Called on the SECRET_PET-th pet. */
+  onSecret?: () => void;
+}
+
+export default function Cat({ ready, active = true, onSecret }: CatProps) {
   const root = useRef<HTMLDivElement>(null);
   const pointer = useRef<Pointer>(null);
   const spin = useRef<THREE.Group>(null);
@@ -223,6 +220,15 @@ export default function Cat({ ready, active = true }: { ready: boolean; active?:
   const [eventRoot] = useState(() => document.getElementById("root")!);
   const [visible, setVisible] = useState(true);
   const [animate] = useState(() => window.matchMedia(MOTION_OK).matches);
+  const [pets, setPets] = useState(() => Number(localStorage.getItem(PETS_KEY)) || 0);
+  const lastPets = useRef(pets);
+
+  // Reaching the secret pet by petting (not by loading the page with that count saved).
+  useEffect(() => {
+    const before = lastPets.current;
+    lastPets.current = pets;
+    if (pets === SECRET_PET && before === SECRET_PET - 1) onSecret?.();
+  }, [pets, onSecret]);
 
   useEffect(() => {
     const move = (e: PointerEvent) => {
@@ -244,6 +250,20 @@ export default function Cat({ ready, active = true }: { ready: boolean; active?:
   useEffect(() => {
     if (!active) setCursorLabel(null);
   }, [active]);
+
+  const pet = () => {
+    // Every click counts, even mid-twirl.
+    setPets((n) => {
+      const next = n + 1;
+      try {
+        localStorage.setItem(PETS_KEY, String(next));
+      } catch {
+        // Private mode etc.: still counts for this visit.
+      }
+      return next;
+    });
+    twirl();
+  };
 
   const twirl = () => {
     const group = spin.current;
@@ -272,9 +292,21 @@ export default function Cat({ ready, active = true }: { ready: boolean; active?:
         <ambientLight intensity={1.1} />
         <directionalLight position={[-3, 4, 5]} intensity={1.9} />
         <directionalLight position={[3, 1, -4]} intensity={1.2} color="#ffe2b8" />
-        <CatHead pointer={pointer} spin={spin} ready={ready} animate={animate} active={active} onPet={twirl} />
+        <CatHead pointer={pointer} spin={spin} ready={ready} animate={animate} active={active} onPet={pet} />
       </Canvas>
       <span className="cat__shadow" />
+      <PetCounter
+        count={pets}
+        animate={animate}
+        onReset={() => {
+          setPets(0);
+          try {
+            localStorage.setItem(PETS_KEY, "0");
+          } catch {
+            // Private mode etc.
+          }
+        }}
+      />
     </div>
   );
 }

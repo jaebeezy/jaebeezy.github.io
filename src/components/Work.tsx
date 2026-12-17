@@ -23,7 +23,7 @@ export function Work({ ready }: { ready: boolean }) {
   // Labels and items are shown exactly as written in data.ts (no forced upper/lower case).
   return (
     <section className="view work" ref={root}>
-      <dl className="stack">
+      {/* <dl className="stack">
         {stack.map((group) => (
           <div className="stack__group" key={group.label}>
             <dt className="stack__label">{group.label}</dt>
@@ -36,7 +36,20 @@ export function Work({ ready }: { ready: boolean }) {
             </dd>
           </div>
         ))}
-      </dl>
+      </dl> */}
+
+      <p className="about__text">
+        I'm a software engineer based in NYC. Previously I built things in iOS at{" "}
+        <a
+          href="https://apps.apple.com/us/app/fieldwire-construction-app/id780165517"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor="app ↗"
+        >
+          Fieldwire
+        </a>
+
+      </p>
     </section>
   );
 }
