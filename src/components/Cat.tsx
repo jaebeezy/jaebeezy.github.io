@@ -29,7 +29,7 @@ const PINK = "#f49ab0";
 const INK = "#1d1b19";
 
 /** How far away (in px) the cursor is treated as being; smaller = more dramatic turning. */
-const LOOK_DEPTH = 5000;
+const LOOK_DEPTH = 3000;
 
 type Pointer = { x: number; y: number } | null;
 
@@ -38,11 +38,13 @@ interface HeadProps {
   spin: RefObject<THREE.Group | null>;
   ready: boolean;
   animate: boolean;
+  /** False while another view is showing: the cat is hidden, so it ignores the pointer. */
+  active: boolean;
   onPet: () => void;
 }
 
 /** The cat head, built from primitives so it can be lit, rotated and animated in real 3D. */
-function CatHead({ pointer, spin, ready, animate, onPet }: HeadProps) {
+function CatHead({ pointer, spin, ready, animate, active, onPet }: HeadProps) {
   const look = useRef<THREE.Group>(null);
   const eyeL = useRef<THREE.Mesh>(null);
   const eyeR = useRef<THREE.Mesh>(null);
@@ -121,11 +123,13 @@ function CatHead({ pointer, spin, ready, animate, onPet }: HeadProps) {
       ref={spin}
       scale={animate ? 0 : 1}
       onPointerOver={(e) => {
+        if (!active) return;
         e.stopPropagation();
         setCursorLabel(HOVER_LABEL);
       }}
       onPointerOut={() => setCursorLabel(null)}
       onClick={(e) => {
+        if (!active) return;
         e.stopPropagation();
         onPet();
       }}
@@ -211,7 +215,7 @@ function CatHead({ pointer, spin, ready, animate, onPet }: HeadProps) {
 }
 
 /** A 3D cat that turns to face your cursor. Click it for a spin. */
-export default function Cat({ ready }: { ready: boolean }) {
+export default function Cat({ ready, active = true }: { ready: boolean; active?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const pointer = useRef<Pointer>(null);
   const spin = useRef<THREE.Group>(null);
@@ -236,6 +240,11 @@ export default function Cat({ ready }: { ready: boolean }) {
     };
   }, []);
 
+  // Clear the "pet" label if the cat hides while the pointer is on it.
+  useEffect(() => {
+    if (!active) setCursorLabel(null);
+  }, [active]);
+
   const twirl = () => {
     const group = spin.current;
     if (!group || !animate || gsap.isTweening(group.rotation)) return;
@@ -254,7 +263,7 @@ export default function Cat({ ready }: { ready: boolean }) {
         flat
         camera={{ position: [0, 0, 6.5], fov: 32 }}
         gl={{ alpha: true, antialias: true }}
-        frameloop={animate && visible ? "always" : "demand"}
+        frameloop={animate && visible && active ? "always" : "demand"}
         // The canvas ignores the mouse (see .cat in styles.css) so it never blocks the
         // page under it; pointer events are read from the app root instead.
         eventSource={eventRoot}
@@ -263,7 +272,7 @@ export default function Cat({ ready }: { ready: boolean }) {
         <ambientLight intensity={1.1} />
         <directionalLight position={[-3, 4, 5]} intensity={1.9} />
         <directionalLight position={[3, 1, -4]} intensity={1.2} color="#ffe2b8" />
-        <CatHead pointer={pointer} spin={spin} ready={ready} animate={animate} onPet={twirl} />
+        <CatHead pointer={pointer} spin={spin} ready={ready} animate={animate} active={active} onPet={twirl} />
       </Canvas>
       <span className="cat__shadow" />
     </div>

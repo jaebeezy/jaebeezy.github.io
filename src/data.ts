@@ -1,13 +1,32 @@
-export const marqueeWords = [
-  "swift",
-  "swiftui",
-  "uikit",
-  "react",
-  "typescript",
-  "gsap",
-  "figma",
-  "motion",
-  "craft",
+/** Short facts under the /about text. */
+export const facts = [
+  { label: "based in", value: "brooklyn, nyc" },
+  { label: "studied", value: "b.a. computer science, njit" },
+  { label: "background", value: "applied mathematics" },
+];
+
+export interface WorkItem {
+  name: string;
+  /** Shown small, before the name. */
+  role: string;
+  href: string;
+}
+
+/** Rows in /work. Add new projects here, most recent first. */
+export const work: WorkItem[] = [
+  { name: "jae-young.com", role: "design & build", href: "https://github.com/jaebeezy/jaebeezy.github.io" },
+  {
+    name: "fieldwire",
+    role: "ios",
+    href: "https://apps.apple.com/us/app/fieldwire-construction-app/id780165517",
+  },
+];
+
+/** The toolbox under /work. */
+export const stack = [
+  { label: "ios", items: ["swift", "swiftui", "uikit", "observation", "core data", "xctest"] },
+  { label: "web", items: ["react", "typescript", "gsap", "three.js"] },
+  { label: "tools", items: ["git", "spm", "circleci", "figma", "notion"] },
 ];
 
 export interface ContactLink {

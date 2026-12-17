@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { MOTION_OK, SplitText, gsap, useGSAP } from "../lib/gsap";
+import { MOTION_OK, gsap, useGSAP } from "../lib/gsap";
 import { contactLinks } from "../data";
 
 export function Contact({ ready }: { ready: boolean }) {
@@ -10,12 +10,11 @@ export function Contact({ ready }: { ready: boolean }) {
       if (!ready) return;
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
-        const split = SplitText.create(".contact__title", { type: "lines,chars", mask: "lines" });
         gsap
-          .timeline({ scrollTrigger: { trigger: root.current, start: "top 65%" } })
-          .from(split.chars, { yPercent: 110, duration: 1.3, stagger: 0.04, ease: "expo.out" })
-          .from(".contact__lede", { y: 20, opacity: 0, duration: 1, ease: "expo.out" }, 0.3)
-          .from(".contact__links li", { y: 40, opacity: 0, stagger: 0.08, duration: 1, ease: "expo.out" }, 0.4);
+          .timeline({ defaults: { ease: "expo.out" } })
+          .from(".contact__lede", { y: 20, opacity: 0, duration: 1 })
+          .from(".rows li", { clipPath: "inset(0 0 100% 0)", y: 30, duration: 1.1, stagger: 0.08 }, 0.1)
+          .from(".contact__sign", { opacity: 0, duration: 1 }, 0.6);
       });
     },
     { scope: root, dependencies: [ready] },
@@ -28,11 +27,10 @@ export function Contact({ ready }: { ready: boolean }) {
   });
 
   return (
-    <section className="contact" ref={root}>
-      <p className="section-label mono">(02) — contact</p>
+    <section className="view contact" ref={root}>
       <p className="contact__lede">feel free to reach out below — looking forward to it :)</p>
 
-      <ul className="contact__links">
+      <ul className="rows">
         {contactLinks.map((link) => (
           <li key={link.label}>
             <a
@@ -44,13 +42,15 @@ export function Contact({ ready }: { ready: boolean }) {
             >
               <span className="mono">{link.label}</span>
               <span className="contact__value">{link.value}</span>
-              <span className="contact__arrow" aria-hidden="true">
+              <span className="rows__arrow" aria-hidden="true">
                 ↗
               </span>
             </a>
           </li>
         ))}
       </ul>
+
+      <p className="contact__sign mono">+999 재영 © {new Date().getFullYear()}</p>
     </section>
   );
 }

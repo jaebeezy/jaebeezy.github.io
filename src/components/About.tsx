@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { MOTION_OK, SplitText, gsap, useGSAP } from "../lib/gsap";
+import { facts } from "../data";
 
 export function About({ ready }: { ready: boolean }) {
   const root = useRef<HTMLElement>(null);
@@ -10,32 +11,18 @@ export function About({ ready }: { ready: boolean }) {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         const split = SplitText.create(".about__text", { type: "words" });
-        // Words "ink in" one by one, tied to scroll position (scrub), like reading along.
-        gsap.fromTo(
-          split.words,
-          { opacity: 0.12 },
-          {
-            opacity: 1,
-            stagger: 0.1,
-            ease: "none",
-            scrollTrigger: { trigger: ".about__text", start: "top 80%", end: "bottom 50%", scrub: true },
-          },
-        );
-        gsap.from(".about .section-label", {
-          y: 20,
-          opacity: 0,
-          duration: 1,
-          ease: "expo.out",
-          scrollTrigger: { trigger: root.current, start: "top 80%" },
-        });
+        // Words "ink in" one after another, like reading along.
+        gsap
+          .timeline()
+          .from(split.words, { opacity: 0.1, y: 12, duration: 0.8, stagger: 0.022, ease: "power2.out" })
+          .from(".facts > div", { y: 20, opacity: 0, duration: 0.9, stagger: 0.08, ease: "expo.out" }, 0.35);
       });
     },
     { scope: root, dependencies: [ready] },
   );
 
   return (
-    <section className="about" ref={root}>
-      <p className="section-label mono">(01) — about</p>
+    <section className="view about" ref={root}>
       <p className="about__text">
         i'm a software engineer based in new york city. previously i built things in iOS at{" "}
         <a
@@ -49,6 +36,14 @@ export function About({ ready }: { ready: boolean }) {
         . i discovered my love for programming through my background in <em>applied mathematics</em>, my
         passion for <em>design philosophy</em>, and my interest in <em>technology</em>.
       </p>
+      <dl className="facts mono">
+        {facts.map((f) => (
+          <div key={f.label}>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

@@ -1,8 +1,16 @@
-import { useRef, type ReactNode } from "react";
+import { useRef, type HTMLAttributes, type ReactNode } from "react";
 import { MOTION_OK, gsap, hasFinePointer, useGSAP } from "../lib/gsap";
 
-/** Wraps an element so it leans toward the pointer and springs back on leave. */
-export function Magnetic({ children, strength = 0.4 }: { children: ReactNode; strength?: number }) {
+interface Props extends HTMLAttributes<HTMLSpanElement> {
+  children: ReactNode;
+  strength?: number;
+}
+
+/**
+ * Wraps an element so it leans toward the pointer and springs back on leave.
+ * Any other props (className, data-cursor, …) go on the wrapper itself.
+ */
+export function Magnetic({ children, strength = 0.4, className, ...rest }: Props) {
   const root = useRef<HTMLSpanElement>(null);
 
   useGSAP(() => {
@@ -29,7 +37,7 @@ export function Magnetic({ children, strength = 0.4 }: { children: ReactNode; st
   });
 
   return (
-    <span className="magnetic" ref={root}>
+    <span className={className ? `magnetic ${className}` : "magnetic"} ref={root} {...rest}>
       {children}
     </span>
   );

@@ -9,7 +9,9 @@ const FOLLOW = 0.12;
 
 /**
  * A blend-mode cursor that trails the pointer and swells over links.
- * Elements can set data-cursor="label" to show a word inside it; things that
+ * Elements can set data-cursor="label" to show a word inside it, or data-cursor=""
+ * to make the cursor swell with no word (non-links only need this). data-cursor-size="80"
+ * overrides how big it swells (px). Things that
  * aren't DOM elements (like the 3D cat) use setCursorLabel() from lib/cursor.
  */
 export function Cursor() {
@@ -45,11 +47,12 @@ export function Cursor() {
     const render = () => {
       const active = override !== null || hovered !== null;
       const text = override ?? hovered?.getAttribute("data-cursor") ?? "";
-      const key = `${active}|${text}`;
+      const custom = override === null ? Number(hovered?.getAttribute("data-cursor-size")) : 0;
+      const key = `${active}|${text}|${custom}`;
       if (key === last) return;
       last = key;
       label.textContent = text;
-      const size = active ? (text ? 88 : 52) : 14;
+      const size = active ? custom || (text ? 88 : 52) : 14;
       gsap.to(el, { width: size, height: size, duration: 0.5, ease: "expo.out" });
       gsap.to(label, { opacity: text ? 1 : 0, duration: 0.2 });
     };

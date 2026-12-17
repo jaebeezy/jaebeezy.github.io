@@ -13,7 +13,7 @@ const nycTime = () => format.format(new Date()).toLowerCase();
  * Live New York time, ticking every second. It's its own component so only this
  * text re-renders each tick, not the hero (and the 3D cat) around it.
  */
-export function NycClock() {
+export function Clock() {
   const [time, setTime] = useState(nycTime);
 
   useEffect(() => {
