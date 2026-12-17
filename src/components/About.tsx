@@ -27,10 +27,10 @@ export function About({ ready }: { ready: boolean }) {
         Jae is originally born in Seoul, South Korea and is now based in New York City. 
         <br />
         <br />
-        He discovered his love for programming through his background in applied mathemtics, his passion for design philosophy, and his interest in technology. 
+        He discovered his love for programming through his background in applied mathematics, passion for design philosophy, and interest in technology. 
         <br />
         <br />
-        In his free time he enjoys pulling espresso shorts, playing the bass, and logging movies on letterboxd.
+        He aims to bridge the gap between technology and creativity by developing applications that are both functional and beautiful.
       </p>
       <dl className="facts mono">
         {facts.map((f) => (

@@ -13,7 +13,7 @@ export function Contact({ ready }: { ready: boolean }) {
         gsap
           .timeline({ defaults: { ease: "expo.out" } })
           .from(".contact__lede", { y: 20, opacity: 0, duration: 1 })
-          .from(".rows li", { clipPath: "inset(0 0 100% 0)", y: 30, duration: 1.1, stagger: 0.08 }, 0.1)
+          .from(".links li", { y: 20, opacity: 0, duration: 1, stagger: 0.06 }, 0.1)
           .from(".contact__sign", { opacity: 0, duration: 1 }, 0.6);
       });
     },
@@ -30,21 +30,16 @@ export function Contact({ ready }: { ready: boolean }) {
     <section className="view contact" ref={root}>
       <p className="contact__lede">Looking forward to hearing from you.</p>
 
-      <ul className="rows">
+      <ul className="links">
         {contactLinks.map((link) => (
           <li key={link.label}>
+            <span className="mono">{link.label}</span>
             <a
               href={link.href}
               {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              onPointerEnter={(e) =>
-                scramble(e.currentTarget.querySelector<HTMLElement>(".contact__value")!, link.value)
-              }
+              onPointerEnter={(e) => scramble(e.currentTarget, link.value)}
             >
-              <span className="mono">{link.label}</span>
-              <span className="contact__value">{link.value}</span>
-              <span className="rows__arrow" aria-hidden="true">
-                ↗
-              </span>
+              {link.value}
             </a>
           </li>
         ))}

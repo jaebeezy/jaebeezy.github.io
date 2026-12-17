@@ -417,66 +417,32 @@ button {
   margin-bottom: 0.4em;
 }
 
-/* ---------- rows: the links in /contact ---------- */
+/* ---------- links: the list in /contact ---------- */
 
-.rows {
+/* Just label + link, no lines or boxes. The link underlines on hover, like the one in /about. */
+.links {
   list-style: none;
-  border-bottom: 1px solid var(--ink);
-}
-/* Desktop: the rows (and their hover bars) span the left half only, but never get
-   narrower than their text (the email needs ~540px), so nothing spills out. */
-@media (min-width: 900px) {
-  .rows {
-    width: 50%;
-    min-width: max-content;
-    max-width: 100%;
-  }
-}
-.rows a {
-  position: relative;
   display: grid;
-  grid-template-columns: 9rem 1fr auto;
-  align-items: center;
+  gap: 0.6rem;
+}
+.links li {
+  display: grid;
+  grid-template-columns: 6rem auto;
+  align-items: baseline;
   gap: 1rem;
-  padding: 1.1rem 0.75rem;
-  border-top: 1px solid var(--ink);
-  font-size: clamp(1.25rem, 2.8vw, 2.4rem);
+}
+.links .mono {
+  font-size: 0.75rem;
+}
+.links a {
+  justify-self: start;
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
   letter-spacing: -0.02em;
-  overflow: hidden;
-  isolation: isolate;
-  transition: color 0.45s cubic-bezier(0.77, 0, 0.18, 1);
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 92% / 0% 1px;
+  transition: background-size 0.5s cubic-bezier(0.77, 0, 0.18, 1);
 }
-/* Ink floods up from the bottom of a row on hover. */
-.rows a::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--ink);
-  transform: scaleY(0);
-  transform-origin: bottom;
-  transition: transform 0.45s cubic-bezier(0.77, 0, 0.18, 1);
-  z-index: -1;
-}
-.rows a:hover {
-  color: var(--paper);
-}
-.rows a:hover::before {
-  transform: scaleY(1);
-}
-.rows__arrow {
-  transition: transform 0.45s cubic-bezier(0.77, 0, 0.18, 1);
-}
-.rows a:hover .rows__arrow {
-  transform: rotate(45deg);
-}
-@media (max-width: 600px) {
-  .rows a {
-    grid-template-columns: 1fr auto;
-    gap: 0.35rem 1rem;
-  }
-  .rows a .mono {
-    grid-column: 1 / -1;
-  }
+.links a:hover {
+  background-size: 100% 1px;
 }
 
 /* ---------- work: a plain list of what I use ---------- */
