@@ -2,7 +2,7 @@
  * The site's pages. There's no router library: the page is one screen, and the URL
  * (jae-young.com/about, /work, /contact) just says which view is showing in it.
  */
-export const ROUTES = ["about", "work", "fun", "contact"] as const;
+export const ROUTES = ["about", "work", "contact"] as const;
 
 /** Real pages that aren't in the nav: you have to find them (/nana opens on Nana's 7th pet). */
 export const SECRET_ROUTES = ["nana"] as const;

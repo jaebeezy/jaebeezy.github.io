@@ -17,7 +17,7 @@ import { Fun } from "./components/Fun";
 // three.js is heavy, so the cat loads in its own chunk after the page is up.
 const Cat = lazy(() => import("./components/Cat"));
 
-const VIEWS = { home: Hero, about: About, work: Work, fun: Fun, contact: Contact, nana: Nana };
+const VIEWS = { home: Hero, about: About, work: Work, contact: Contact, nana: Nana };
 
 export default function App() {
   const [reduced] = useState(prefersReducedMotion);
@@ -206,11 +206,15 @@ export default function App() {
           </Magnetic>
         </header>
 
-        <div className="shell__cat">
-          <Suspense fallback={null}>
-            <Cat ready={ready} onSecret={openSecret} />
-          </Suspense>
-        </div>
+        {/* Nana is on every page but her own: /nana has her real photos instead. She leaves
+            when that page swaps in (not on the click), so she fades out with the old page. */}
+        {view !== "nana" && (
+          <div className="shell__cat">
+            <Suspense fallback={null}>
+              <Cat ready={ready} onSecret={openSecret} />
+            </Suspense>
+          </div>
+        )}
 
         {/* The page nav sits right above the content (on home: above the name). */}
         <div className="shell__stage">

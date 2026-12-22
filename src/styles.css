@@ -502,6 +502,114 @@ button {
   line-height: 1.2;
 }
 
+/* ---------- nana: the secret page ---------- */
+
+/* All her photos tiled into one box, raw edges and thin even gaps. Columns run left to
+   right, each either one tall photo (.is-tall) or two stacked; every photo is 3:4.
+   --h is the box's height and --gap the space between photos. The box (three stacked
+   pairs and one tall photo) is about 1.9x as wide as tall, so --h is capped by the
+   screen's width as well as its height. */
+/* Set on the page, not the photo box, so the text below can size itself from them too.
+   --w is the photo box's width. */
+.nana {
+  --gap: clamp(6px, 0.9vw, 14px);
+  --h: min(calc((100vw - 4rem - 3 * var(--gap)) / 1.875), calc(100svh - 24rem));
+  /* The tall column is 0.75h; each stacked column is (h - gap) / 2 * 0.75 wide. */
+  --w: calc(var(--h) * 1.875 + 1.875 * var(--gap));
+}
+.nana__photos {
+  align-self: center; /* centred across the page */
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  gap: var(--gap);
+  height: var(--h);
+}
+.nana__shot {
+  overflow: hidden; /* keeps the zoom-in of the intro inside each frame */
+  width: calc((var(--h) - var(--gap)) / 2 * 0.75);
+}
+.nana__shot.is-tall {
+  grid-row: span 2;
+  width: calc(var(--h) * 0.75);
+}
+.nana__shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Phones: too narrow for one long row, so the photos become a 4 x 2 grid, the tall one
+   still spanning both rows. */
+@media (max-width: 600px) {
+  .nana__photos {
+    align-self: stretch;
+    height: auto;
+    grid-template-rows: none;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-flow: row dense;
+  }
+  .nana__shot,
+  .nana__shot.is-tall {
+    width: auto;
+  }
+  .nana__shot {
+    aspect-ratio: 3 / 4;
+  }
+  .nana__shot.is-tall {
+    aspect-ratio: auto;
+  }
+  /* Here the photos span the page, so "the photo box's width" is the page's width. */
+  .nana {
+    --w: 100%;
+  }
+}
+/* Typed out like a terminal (see Nana.tsx), in the same mono as the rest of the site,
+   a size up, and centred under the photos. */
+.nana__text {
+  align-self: center;
+  width: calc(var(--w) * 0.7);
+  max-width: 100%;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  text-align: center;
+  white-space: pre-wrap; /* keeps the typed line break */
+}
+.nana__untyped {
+  visibility: hidden;
+}
+/* Relative so the snap can nudge it sideways (see Nana.tsx). */
+.nana__bite {
+  position: relative;
+}
+/* A block cursor: solid while typing, blinking when waiting. It takes up no room in the
+   line (the block hangs off a zero-width anchor), so it never shifts the text. */
+.nana__cursor {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: -0.2em;
+}
+.nana__cursor::after {
+  content: "";
+  position: absolute;
+  left: 0.05em;
+  top: 0;
+  width: 0.6em;
+  height: 100%;
+  background: var(--ink);
+}
+.nana__cursor.is-blinking {
+  animation: nana-blink 1s steps(1) infinite;
+}
+@keyframes nana-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
 /* ---------- contact ---------- */
 
 .contact__lede {

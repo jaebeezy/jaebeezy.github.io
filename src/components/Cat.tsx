@@ -266,7 +266,16 @@ export default function Cat({ ready, active = true, onSecret }: CatProps) {
   useEffect(() => {
     const before = lastPets.current;
     lastPets.current = pets;
-    if (pets === SECRET_PET && before === SECRET_PET - 1) onSecret?.();
+    if (pets !== SECRET_PET || before !== SECRET_PET - 1) return;
+    // Finding the secret page starts her count over. Only the saved count is reset: she
+    // unmounts as /nana swaps in (see App), and comes back reading 0. Resetting the live
+    // count too would roll the orb back to 0 on screen first.
+    try {
+      localStorage.setItem(PETS_KEY, "0");
+    } catch {
+      // Private mode etc.: nothing saved to reset.
+    }
+    onSecret?.();
   }, [pets, onSecret]);
 
   useEffect(() => {
@@ -290,8 +299,12 @@ export default function Cat({ ready, active = true, onSecret }: CatProps) {
     if (!active) setCursorLabel(null);
   }, [active]);
 
+  // True while she's twirling from the last pet. Clicks in that time don't count.
+  const spinning = useRef(false);
+
   const pet = () => {
-    // Every click counts, even mid-twirl.
+    // A pet only counts once she's done spinning from the last one.
+    if (spinning.current) return;
     setPets((n) => {
       const next = n + 1;
       try {
@@ -306,9 +319,14 @@ export default function Cat({ ready, active = true, onSecret }: CatProps) {
 
   const twirl = () => {
     const group = spin.current;
-    if (!group || !animate || gsap.isTweening(group.rotation)) return;
+    if (!group || !animate) return;
+    spinning.current = true;
     gsap
-      .timeline()
+      .timeline({
+        onComplete: () => {
+          spinning.current = false;
+        },
+      })
       .to(group.rotation, { y: `+=${Math.PI * 2}`, duration: 1.1, ease: "back.inOut(1.6)" }, 0)
       .to(group.position, { y: 0.45, duration: 0.45, ease: "power2.out", yoyo: true, repeat: 1 }, 0.15);
   };
