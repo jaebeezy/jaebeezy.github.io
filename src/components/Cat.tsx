@@ -18,6 +18,47 @@ const FUR = "#ffb52e";
 const PINK = "#f49ab0";
 const INK = "#1d1b19";
 
+/** Outer ear: a cone, tip up, centred on its group. */
+const EAR = { radius: 0.4, height: 0.7 };
+/** The outer cone's radius at height y (tip at +height/2, base at -height/2). */
+const earRadiusAt = (y: number) => (EAR.radius * (EAR.height / 2 - y)) / EAR.height;
+/**
+ * Inner ear: a pink triangle laid onto the outer cone's front face, pointing up like the ear
+ * does. It's built on the cone's own surface (wide at the base, narrowing to a point below
+ * the tip), pushed out 2% so it sits right on the fur instead of floating in front of it.
+ */
+const INNER_EAR = { top: 0.26, bottom: -0.32, halfArc: 0.92, lift: 1.02 };
+const INNER_EAR_GEOMETRY = (() => {
+  const rows = 12;
+  const cols = 16;
+  const positions: number[] = [];
+  for (let j = 0; j <= rows; j++) {
+    const t = j / rows; // 0 at the base, 1 at the point
+    const y = INNER_EAR.bottom + (INNER_EAR.top - INNER_EAR.bottom) * t;
+    const r = earRadiusAt(y) * INNER_EAR.lift;
+    const half = INNER_EAR.halfArc * (1 - t); // narrows to nothing at the point
+    for (let k = 0; k <= cols; k++) {
+      const angle = -half + (2 * half * k) / cols; // 0 faces straight out of her face (+z)
+      positions.push(r * Math.sin(angle), y, r * Math.cos(angle));
+    }
+  }
+  const index: number[] = [];
+  for (let j = 0; j < rows; j++) {
+    for (let k = 0; k < cols; k++) {
+      const a = j * (cols + 1) + k;
+      const b = a + 1;
+      const c = a + cols + 1;
+      const d = c + 1;
+      index.push(a, b, c, b, d, c); // counter-clockwise from the front, so it faces outward
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+})();
+
 /** How far away (in px) the cursor is treated as being; smaller = more dramatic turning. */
 const LOOK_DEPTH = 3000;
 
@@ -140,13 +181,11 @@ function CatHead({ pointer, spin, ready, animate, active, onPet }: HeadProps) {
             rotation={[0, 0, -side * 0.38]}
           >
             <mesh>
-              <coneGeometry args={[0.4, 0.7, 48]} />
+              <coneGeometry args={[EAR.radius, EAR.height, 48]} />
               {fur}
             </mesh>
-            <mesh position={[0, -0.03, 0.23]} scale={[1, 1, 0.35]}>
-              <coneGeometry args={[0.25, 0.48, 48]} />
-              {pink}
-            </mesh>
+            {/* Inner ear: a pink triangle sitting on the outer ear's front face. */}
+            <mesh geometry={INNER_EAR_GEOMETRY}>{pink}</mesh>
           </group>
         ))}
 

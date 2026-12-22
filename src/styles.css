@@ -29,6 +29,9 @@ body {
   color: var(--ink);
   font-family: var(--serif);
   overflow-x: hidden;
+  /* No text selection highlight anywhere on the site. */
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* Paper grain: an SVG noise texture laid over everything. */
