@@ -31,12 +31,15 @@ export default function App() {
   // - view:  what's on screen. It changes only after the old view has animated out.
   const [route, setRoute] = useState<Route>(() => routeFromPath(location.pathname));
   const [view, setView] = useState(route);
+
   // Bumped on every switch, so a view always remounts and replays its intro.
   const [visit, setVisit] = useState(0);
+
   const viewRef = useRef<HTMLDivElement>(null);
   const target = useRef(route);
   const shown = useRef(route);
   const leaving = useRef(false);
+
   // Where the nav sits: above the name (home) or in the top bar (every other page).
   // It lags behind `route` so the nav can fade out in its old spot first.
   const [navHome, setNavHome] = useState(route === "home");
@@ -89,6 +92,7 @@ export default function App() {
       navWaiting.current = null;
       pendingNav?.();
     };
+    
     const parts = viewRef.current?.querySelectorAll(":scope > * > *");
     if (!parts?.length || !window.matchMedia(MOTION_OK).matches) return swap();
 
@@ -111,7 +115,6 @@ export default function App() {
     navigate(next);
   };
 
-  // Nana's 7th pet opens the secret page.
   const openSecret = useCallback(() => navigate("nana"), [navigate]);
 
   useEffect(() => {

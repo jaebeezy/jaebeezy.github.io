@@ -388,9 +388,16 @@ button {
 
 .about__text {
   max-width: 1100px;
-  font-size: clamp(1.6rem, 3.6vw, 3.4rem);
+  font-size: clamp(1.6rem, 3.6vw, 3.2rem);
   line-height: 1.22;
   letter-spacing: -0.015em;
+}
+/* The intro line on /work shares this style, one step smaller than /about's text. */
+.work .about__text {
+  font-size: clamp(1.35rem, 2.6vw, 2.4rem);
+  /* Room between the nav and this line. The view sits at the bottom of the screen, so this
+     only shows when the page is tall enough to reach up to the nav. */
+  margin-top: clamp(1.5rem, 5vh, 3.5rem);
 }
 .about__text em {
   font-style: normal;
@@ -405,7 +412,7 @@ button {
   background-size: 100% 1px;
 }
 
-/* Small label/value pairs: facts under /about, the stack under /work. */
+/* Small label/value pairs: facts under /about. */
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
@@ -445,45 +452,51 @@ button {
   background-size: 100% 1px;
 }
 
-/* ---------- work: a plain list of what I use ---------- */
+/* ---------- work: "tech", three lists side by side, each running downwards ---------- */
 
-.stack {
+.tech {
+  display: grid;
+  gap: 1.5rem;
+  /* Only as wide as the three columns, so the divider under TECH ends where they do. */
+  align-self: flex-start;
+  max-width: 100%;
+}
+.tech__title {
+  font-family: var(--mono);
+  text-transform: uppercase;
+  font-size: clamp(1rem, 1.6vw, 1.35rem);
+  font-weight: 400;
+  /* A thin divider between TECH and the columns. */
+  padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--ink);
 }
-@media (min-width: 900px) {
-  .stack {
-    width: 50%;
-  }
-}
-.stack__group {
-  display: grid;
-  grid-template-columns: 9rem 1fr;
-  align-items: baseline;
-  gap: 1rem;
-  padding: 1.1rem 0.75rem;
-  border-top: 1px solid var(--ink);
-}
-/* Same mono as elsewhere, minus the uppercase, so "iOS" stays "iOS". */
-.stack__label {
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  color: var(--ink); /* muted grey got lost in the dot art */
-}
-.stack__items {
-  list-style: none;
+.tech__groups {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.15em 0.8em;
-  font-size: clamp(1.25rem, 2.2vw, 1.9rem);
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+}
+/* Phones: a tighter gap, so all three lists still fit side by side. */
+@media (max-width: 600px) {
+  .tech__groups {
+    column-gap: 1.1rem;
+  }
+}
+
+.tech__label {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.9rem;
+}
+/* Same text size as the links in /contact. */
+.tech__items {
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
   letter-spacing: -0.02em;
   line-height: 1.2;
-}
-@media (max-width: 600px) {
-  .stack__group {
-    grid-template-columns: 1fr;
-    gap: 0.5rem;
-  }
 }
 
 /* ---------- contact ---------- */

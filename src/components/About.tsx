@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { MOTION_OK, SplitText, gsap, useGSAP } from "../lib/gsap";
-import { facts } from "../data";
+import { aboutFooter } from "../data";
 
 export function About({ ready }: { ready: boolean }) {
   const root = useRef<HTMLElement>(null);
@@ -33,7 +33,7 @@ export function About({ ready }: { ready: boolean }) {
         He aims to bridge the gap between technology and creativity by developing applications that are both functional and beautiful.
       </p>
       <dl className="facts mono">
-        {facts.map((f) => (
+        {aboutFooter.map((f) => (
           <div key={f.label}>
             <dt>{f.label}</dt>
             <dd>{f.value}</dd>

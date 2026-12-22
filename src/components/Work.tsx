@@ -1,6 +1,6 @@
 import { useRef } from "react";
-import { MOTION_OK, gsap, useGSAP } from "../lib/gsap";
-import { stack } from "../data";
+import { MOTION_OK, SplitText, gsap, useGSAP } from "../lib/gsap";
+import { workSkills } from "../data";
 
 export function Work({ ready }: { ready: boolean }) {
   const root = useRef<HTMLElement>(null);
@@ -10,36 +10,27 @@ export function Work({ ready }: { ready: boolean }) {
       if (!ready) return;
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
+        const split = SplitText.create(".about__text", { type: "words" });
         gsap
           .timeline({ defaults: { ease: "expo.out" } })
-          // Each group wipes in from its top border, then its items rise in one by one.
-          .from(".stack__group", { clipPath: "inset(0 0 100% 0)", y: 30, duration: 1.1, stagger: 0.09 })
-          .from(".stack__items li", { y: 16, opacity: 0, duration: 0.8, stagger: 0.03 }, 0.25);
+          .from(split.words, { opacity: 0.1, y: 12, duration: 0.8, stagger: 0.022, ease: "power2.out" })
+          .from(".tech__title, .tech__label", { y: 20, opacity: 0, duration: 1, stagger: 0.06 }, 0.35)
+          .from(".tech__items li", { y: 16, opacity: 0, duration: 0.8, stagger: 0.03 }, 0.5);
       });
     },
     { scope: root, dependencies: [ready] },
   );
 
-  // Labels and items are shown exactly as written in data.ts (no forced upper/lower case).
   return (
     <section className="view work" ref={root}>
-      {/* <dl className="stack">
-        {stack.map((group) => (
-          <div className="stack__group" key={group.label}>
-            <dt className="stack__label">{group.label}</dt>
-            <dd>
-              <ul className="stack__items">
-                {group.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </dd>
-          </div>
-        ))}
-      </dl> */}
-
       <p className="about__text">
-        I'm a software engineer based in NYC. Previously I built things in iOS at{" "}
+        I'm a Software Engineer based in NYC specializing in building products for mobile devices. 
+        <br/>
+        <br/>
+        I also enjoy designing and building websites and learning about the newest tools. 
+        <br/>
+        <br/>
+        Previously I built all things iOS at{" "}
         <a
           href="https://apps.apple.com/us/app/fieldwire-construction-app/id780165517"
           target="_blank"
@@ -48,8 +39,24 @@ export function Work({ ready }: { ready: boolean }) {
         >
           Fieldwire
         </a>
-
+        {" "}where I was able to ship key features that helped thousands of construction workers manage their workflows.
       </p>
+
+      <div className="tech">
+        <h2 className="tech__title">TECH</h2>
+        <div className="tech__groups">
+          {workSkills.map((group) => (
+            <section key={group.label}>
+              <h3 className="tech__label">{group.label}</h3>
+              <ul className="tech__items">
+                {group.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,13 +1,15 @@
-/** Short facts under the /about text. */
-export const facts = [
-  { label: "studied", value: "b.a. computer science, njit" },
+export const aboutFooter = [
+  { label: "made with", value: "react, typescript, gsap" },
 ];
 
-/** The list on /work. Labels and items show exactly as written here (case included). */
-export const stack = [
-  { label: "ios", items: ["swift", "swiftui", "uikit", "observation", "core data", "xctest"] },
-  { label: "web", items: ["react", "typescript", "gsap", "three.js"] },
-  { label: "tools", items: ["git", "spm", "circleci", "figma", "notion"] },
+/** The "tech" lists on /work. Labels and items show exactly as written here (case included). */
+export const workSkills = [
+  {
+    label: "LANGUAGES",
+    items: ["Swift", "Objective C", "JavaScript", "TypeScript", "HTML", "CSS", "Python", "SQL"],
+  },
+  { label: "FRAMEWORKS", items: ["SwiftUI", "UIKit", "Next.js", "React", "Tailwind"] },
+  { label: "TOOLS", items: ["Xcode", "VScode", "Claude Code", "Git", "Figma", "Supabase"] },
 ];
 
 export interface ContactLink {
