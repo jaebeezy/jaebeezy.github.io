@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
-import { MOTION_OK, gsap, prefersReducedMotion, useGSAP } from "./lib/gsap";
+import { gsap, useGSAP } from "./lib/gsap";
+import { motionOK } from "./lib/media";
 import { ROUTES, pathFor, routeFromPath, type Route } from "./lib/routes";
 import { RESUME_URL } from "./data";
 import { Preloader } from "./components/Preloader";
@@ -20,7 +21,7 @@ const Cat = lazy(() => import("./components/Cat"));
 const VIEWS = { home: Hero, about: About, work: Work, contact: Contact, nana: Nana };
 
 export default function App() {
-  const [reduced] = useState(prefersReducedMotion);
+  const [reduced] = useState(() => !motionOK());
   // "ready" flips once the preloader finishes and fonts are loaded; text-splitting
   // animations wait for it so they measure the final font, not the fallback.
   const [ready, setReady] = useState(reduced);
@@ -68,7 +69,7 @@ export default function App() {
       navFadeIn.current = true;
       setNavHome(want);
     };
-    if (!window.matchMedia(MOTION_OK).matches) return move();
+    if (!motionOK()) return move();
     gsap.to(".nav", { autoAlpha: 0, duration: 0.18, ease: "power1.in", overwrite: true, onComplete: move });
   }, []);
 
@@ -92,9 +93,9 @@ export default function App() {
       navWaiting.current = null;
       pendingNav?.();
     };
-    
+
     const parts = viewRef.current?.querySelectorAll(":scope > * > *");
-    if (!parts?.length || !window.matchMedia(MOTION_OK).matches) return swap();
+    if (!parts?.length || !motionOK()) return swap();
 
     leaving.current = true;
     gsap.to(parts, { y: -28, opacity: 0, duration: 0.35, stagger: 0.04, ease: "power2.in", onComplete: swap });
@@ -122,9 +123,7 @@ export default function App() {
     const onPop = () => show(routeFromPath(location.pathname));
     // Escape takes you home.
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || target.current === "home") return;
-      history.pushState(null, "", "/");
-      show("home");
+      if (e.key === "Escape") navigate("home");
     };
     window.addEventListener("popstate", onPop);
     window.addEventListener("keydown", onKey);
@@ -132,7 +131,7 @@ export default function App() {
       window.removeEventListener("popstate", onPop);
       window.removeEventListener("keydown", onKey);
     };
-  }, [show]);
+  }, [show, navigate]);
 
   // The nav has just been rendered in its new spot: fade it in there (before paint, so it
   // never flashes at full strength first).
@@ -143,7 +142,7 @@ export default function App() {
   }, [navHome]);
 
   useEffect(() => {
-    document.title = route === "home" ? "999" : `${route}`;
+    document.title = route === "home" ? "999" : route;
   }, [route]);
 
   useGSAP(

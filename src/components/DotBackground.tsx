@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { MOTION_OK } from "../lib/gsap";
+import { isTouch, motionOK } from "../lib/media";
+import { INK } from "../lib/theme";
 
 interface Props {
   /** Image to render as dots. Any image works; dark areas become big dots. */
@@ -55,7 +56,7 @@ export function DotBackground({
   cell = 9,
   focusX = 0.5,
   focusY = 0.38,
-  color = "#141311",
+  color = INK,
   tone = "gray",
   mobileBreakpoint = 768,
   mobileCell = 5,
@@ -65,9 +66,9 @@ export function DotBackground({
   useEffect(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext("2d")!;
-    const animate = window.matchMedia(MOTION_OK).matches;
+    const animate = motionOK();
     // Phones and tablets: no cursor (so no lens), weaker GPUs, high-density screens.
-    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const touch = isTouch();
 
     let w = 0;
     let size = cell; // the grid spacing in use: changes between desktop and mobile

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { MOTION_OK, gsap, prefersReducedMotion, useGSAP } from "../lib/gsap";
+import { gsap, useGSAP } from "../lib/gsap";
+import { MOTION_OK, motionOK } from "../lib/media";
+import type { ViewProps } from "../lib/routes";
 
 const LEAD = "This is my cat Nana. If you keep petting her, she will ";
 const BITE = "bite you.";
@@ -35,9 +37,9 @@ const PHOTOS = [
  * /nana: the secret page Nana's 7th pet unlocks. Her photos come in, then the text types
  * out like a terminal: the warning, a snap on "bite you.", a beat, then the truth.
  */
-export function Nana({ ready }: { ready: boolean }) {
+export function Nana({ ready }: ViewProps) {
   const root = useRef<HTMLElement>(null);
-  const [typed, setTyped] = useState(() => (prefersReducedMotion() ? ALL.length : 0));
+  const [typed, setTyped] = useState(() => (motionOK() ? 0 : ALL.length));
   const bitten = typed >= FIRST.length;
   const done = typed >= ALL.length;
   // The cursor blinks whenever it's waiting (the beat after "bite you.", and at the end),
@@ -73,7 +75,7 @@ export function Nana({ ready }: { ready: boolean }) {
   // As soon as "bite you." is typed, it snaps, like a nip.
   useGSAP(
     () => {
-      if (!bitten || done || prefersReducedMotion()) return;
+      if (!bitten || done || !motionOK()) return;
       // It's inline (so the text wraps exactly as it will when done), and transforms don't
       // move inline text, so this nudges it with `left` instead.
       gsap.fromTo(

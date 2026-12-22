@@ -1,8 +1,10 @@
 import { useRef } from "react";
-import { MOTION_OK, gsap, useGSAP } from "../lib/gsap";
+import { gsap, useGSAP } from "../lib/gsap";
+import { MOTION_OK, motionOK } from "../lib/media";
+import type { ViewProps } from "../lib/routes";
 import { contactLinks } from "../data";
 
-export function Contact({ ready }: { ready: boolean }) {
+export function Contact({ ready }: ViewProps) {
   const root = useRef<HTMLElement>(null);
 
   const { contextSafe } = useGSAP(
@@ -22,13 +24,21 @@ export function Contact({ ready }: { ready: boolean }) {
 
   // Letters shuffle before settling, like a split-flap board.
   const scramble = contextSafe((el: HTMLElement, text: string) => {
-    if (!window.matchMedia(MOTION_OK).matches) return;
+    if (!motionOK()) return;
     gsap.to(el, { duration: 0.7, scrambleText: { text, chars: "lowerCase", speed: 0.5 }, overwrite: true });
   });
 
   return (
     <section className="view contact" ref={root}>
-      <p className="contact__lede">Currently open for new opportunities. <br/><br/> If you want to chat, you can find me below. <br/><br/> Looking forward to hearing from you.</p>
+      <p className="contact__lede">
+        Currently open for new opportunities.
+        <br />
+        <br />
+        If you want to chat, you can find me below.
+        <br />
+        <br />
+        Looking forward to hearing from you.
+      </p>
 
       <ul className="links">
         {contactLinks.map((link) => (

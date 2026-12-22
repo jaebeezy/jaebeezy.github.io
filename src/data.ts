@@ -1,6 +1,5 @@
-export const aboutFooter = [
-  { label: "made with", value: "react, typescript, gsap" },
-];
+/** The label/value facts under /about. */
+export const aboutFooter = [{ label: "made with", value: "react, typescript, gsap" }];
 
 /** The "tech" lists on /work. Labels and items show exactly as written here (case included). */
 export const workSkills = [
@@ -23,8 +22,7 @@ export const RESUME_URL =
   "https://docs.google.com/document/d/1v2IGFh02mToen-nGwlNMKEI0G7C10LtrTYYfHjQHBpY/edit?usp=sharing";
 
 export const contactLinks: ContactLink[] = [
-  { label: "email", value: "jae9youngchoi@gmail.com", href: "mailto:jaeyoung9choi@gmail.com" },
+  { label: "email", value: "jae9youngchoi@gmail.com", href: "mailto:jae9youngchoi@gmail.com" },
   { label: "github", value: "@jaebeezy", href: "https://github.com/jaebeezy", external: true },
   { label: "resume", value: "here's my cv", href: RESUME_URL, external: true },
-
 ];

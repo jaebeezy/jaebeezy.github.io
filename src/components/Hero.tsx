@@ -1,8 +1,10 @@
 import { useRef } from "react";
-import { MOTION_OK, SplitText, gsap, useGSAP } from "../lib/gsap";
+import { SplitText, gsap, useGSAP } from "../lib/gsap";
+import { MOTION_OK } from "../lib/media";
+import type { ViewProps } from "../lib/routes";
 
 /** The home view: the name and 재영. (The cat lives in the shell, so it survives view switches.) */
-export function Hero({ ready }: { ready: boolean }) {
+export function Hero({ ready }: ViewProps) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(

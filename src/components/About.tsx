@@ -1,8 +1,10 @@
 import { useRef } from "react";
-import { MOTION_OK, SplitText, gsap, useGSAP } from "../lib/gsap";
+import { gsap, inkIn, useGSAP } from "../lib/gsap";
+import { MOTION_OK } from "../lib/media";
+import type { ViewProps } from "../lib/routes";
 import { aboutFooter } from "../data";
 
-export function About({ ready }: { ready: boolean }) {
+export function About({ ready }: ViewProps) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -10,11 +12,9 @@ export function About({ ready }: { ready: boolean }) {
       if (!ready) return;
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
-        const split = SplitText.create(".about__text", { type: "words" });
-        // Words "ink in" one after another, like reading along.
         gsap
           .timeline()
-          .from(split.words, { opacity: 0.1, y: 12, duration: 0.8, stagger: 0.022, ease: "power2.out" })
+          .add(inkIn(".about__text"))
           .from(".facts > div", { y: 20, opacity: 0, duration: 0.9, stagger: 0.08, ease: "expo.out" }, 0.35);
       });
     },

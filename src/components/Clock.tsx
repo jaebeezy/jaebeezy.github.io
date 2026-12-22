@@ -21,5 +21,5 @@ export function Clock() {
     return () => clearInterval(id);
   }, []);
 
-  return <time className="nyc-clock">{time}</time>;
+  return <time className="clock">{time}</time>;
 }

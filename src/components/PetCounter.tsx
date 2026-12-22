@@ -6,9 +6,8 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { gsap } from "../lib/gsap";
 import { setCursorLabel } from "../lib/cursor";
 import { canvasEvents } from "../lib/canvasEvents";
-
-const PAPER = "#f3efe6";
-const INK = "#141311";
+import { canvasDpr } from "../lib/media";
+import { INK, PAPER } from "../lib/theme";
 
 /** Seconds with no new pets before the orb tucks itself away. */
 const HIDE_AFTER = 4;
@@ -429,12 +428,6 @@ function findSpot() {
   return best;
 }
 
-/**
- * Pops up somewhere random (and out of the way) the first time Nana is pet, then counts each
- * pet in place: the number rolls over while the orb keeps turning. After a few quiet seconds
- * it shrinks away, and the next pet brings it back somewhere new. Clicking it pops it and
- * resets the count to zero.
- */
 interface PetCounterProps {
   count: number;
   animate: boolean;
@@ -442,6 +435,12 @@ interface PetCounterProps {
   onReset: () => void;
 }
 
+/**
+ * Pops up somewhere random (and out of the way) the first time Nana is pet, then counts each
+ * pet in place: the number rolls over while the orb keeps turning. After a few quiet seconds
+ * it shrinks away, and the next pet brings it back somewhere new. Clicking it pops it and
+ * resets the count to zero.
+ */
 export function PetCounter({ count, animate, onReset }: PetCounterProps) {
   const [spot, setSpot] = useState<{ x: number; y: number; size: number } | null>(null);
   const tally = useRef<Tally>({ from: count, to: count, roll: 1 });
@@ -501,9 +500,9 @@ export function PetCounter({ count, animate, onReset }: PetCounterProps) {
     t.roll = animate ? 0 : 1;
     if (animate) gsap.to(t, { roll: 1, duration: ROLL_SECONDS, ease: "none", overwrite: true });
 
+    // A pet mid-burst calls the burst off.
+    destroying.current = false;
     if (spot) {
-      // Pet mid-burst: call the burst off and keep the orb.
-      destroying.current = false;
       // Already up: a little bump (scale only, so the spin carries on untouched).
       const g = pop.current;
       if (g) {
@@ -511,7 +510,6 @@ export function PetCounter({ count, animate, onReset }: PetCounterProps) {
         gsap.fromTo(g.scale, { x: 1.12, y: 1.12, z: 1.12 }, { x: 1, y: 1, z: 1, duration: 0.5, ease: "back.out(3)" });
       }
     } else {
-      destroying.current = false;
       const { x, y, size } = findSpot();
       setSpot({ x, y, size });
     }
@@ -538,7 +536,7 @@ export function PetCounter({ count, animate, onReset }: PetCounterProps) {
       <span className="visually-hidden">Nana has been pet {count} times</span>
       <Canvas
         flat
-        dpr={window.matchMedia("(pointer: coarse)").matches ? [1, 1.5] : [1, 2]}
+        dpr={canvasDpr()}
         // Pulled back so the orb fills only the middle of the canvas, leaving room to swell.
         camera={{ position: [0, 2.0, 7.8], fov: 37 }}
         gl={{ alpha: true, antialias: true }}

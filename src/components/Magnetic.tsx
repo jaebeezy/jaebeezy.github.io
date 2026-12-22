@@ -1,5 +1,6 @@
 import { useRef, type HTMLAttributes, type ReactNode } from "react";
-import { MOTION_OK, gsap, hasFinePointer, useGSAP } from "../lib/gsap";
+import { gsap, useGSAP } from "../lib/gsap";
+import { hasFinePointer, motionOK } from "../lib/media";
 
 interface Props extends HTMLAttributes<HTMLSpanElement> {
   children: ReactNode;
@@ -14,7 +15,7 @@ export function Magnetic({ children, strength = 0.4, className, ...rest }: Props
   const root = useRef<HTMLSpanElement>(null);
 
   useGSAP(() => {
-    if (!hasFinePointer() || !window.matchMedia(MOTION_OK).matches) return;
+    if (!hasFinePointer() || !motionOK()) return;
     const el = root.current!;
     const xTo = gsap.quickTo(el, "x", { duration: 0.8, ease: "elastic.out(1, 0.35)" });
     const yTo = gsap.quickTo(el, "y", { duration: 0.8, ease: "elastic.out(1, 0.35)" });

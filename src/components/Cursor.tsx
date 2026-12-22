@@ -1,5 +1,6 @@
 import { useRef } from "react";
-import { gsap, hasFinePointer, useGSAP } from "../lib/gsap";
+import { gsap, useGSAP } from "../lib/gsap";
+import { hasFinePointer } from "../lib/media";
 import { CURSOR_LABEL_EVENT } from "../lib/cursor";
 
 const INTERACTIVE = "a, button, [data-cursor]";
@@ -11,8 +12,8 @@ const FOLLOW = 0.12;
  * A blend-mode cursor that trails the pointer and swells over links.
  * Elements can set data-cursor="label" to show a word inside it, or data-cursor=""
  * to make the cursor swell with no word (non-links only need this). data-cursor-size="80"
- * overrides how big it swells (px). Things that
- * aren't DOM elements (like the 3D cat) use setCursorLabel() from lib/cursor.
+ * overrides how big it swells (px). Things that aren't DOM elements (like the 3D cat)
+ * use setCursorLabel() from lib/cursor.
  */
 export function Cursor() {
   const root = useRef<HTMLDivElement>(null);

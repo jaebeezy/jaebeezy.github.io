@@ -16,4 +16,10 @@ export function routeFromPath(path: string): Route {
   return known.includes(name) ? (name as Route) : "home";
 }
 
-export const pathFor = (route: Route) => (route === "home" ? "/" : `${route}`);
+export const pathFor = (route: Route) => (route === "home" ? "/" : `/${route}`);
+
+/** What every view (home, about, …) is given. */
+export interface ViewProps {
+  /** True once the preloader is done and fonts are in: intros wait for it. */
+  ready: boolean;
+}

@@ -9,6 +9,8 @@
   --serif: "Nanum Myeongjo", "Times New Roman", serif;
   --mono: "Roboto Mono", ui-monospace, monospace;
   --gutter: clamp(1.25rem, 4vw, 3rem);
+  /* The site's one easing curve for CSS transitions: quick start, long soft landing. */
+  --ease: cubic-bezier(0.77, 0, 0.18, 1);
 }
 
 *,
@@ -45,11 +47,6 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-::selection {
-  background: var(--ink);
-  color: var(--paper);
-}
-
 a {
   color: inherit;
   text-decoration: none;
@@ -84,7 +81,9 @@ button {
   letter-spacing: 0.08em;
   transition: background 0.3s, color 0.3s;
 }
-.pill:hover {
+/* Tags that invert on hover: the resume pill and the clock. */
+.pill:hover,
+.shell__clock:hover {
   background: var(--ink);
   color: var(--paper);
 }
@@ -240,13 +239,9 @@ button {
     align-content: flex-start;
   }
 }
-/* The clock tag inverts on hover, like the resume pill and the current nav tag. */
+/* The clock tag inverts on hover, like the resume pill (see .pill:hover). */
 .shell__clock {
   transition: background 0.3s, color 0.3s;
-}
-.shell__clock:hover {
-  background: var(--ink);
-  color: var(--paper);
 }
 .shell__clock time {
   transition: color 0.3s;
@@ -263,7 +258,7 @@ button {
 /* "jae young", top left: the way home. Hidden on home itself, where the big name is. */
 .shell__home {
   color: var(--ink);
-  transition: opacity 0.5s, transform 0.6s cubic-bezier(0.77, 0, 0.18, 1);
+  transition: opacity 0.5s, transform 0.6s var(--ease);
 }
 .shell.is-home .shell__home {
   opacity: 0;
@@ -344,7 +339,7 @@ button {
   display: inline-flex;
   align-items: baseline;
   color: var(--ink);
-  transition: transform 0.5s cubic-bezier(0.77, 0, 0.18, 1);
+  transition: transform 0.5s var(--ease);
 }
 .nav a:hover {
   transform: translateY(-0.12em); /* a small lift (links sit side by side, so no sideways nudge) */
@@ -354,7 +349,7 @@ button {
   display: inline-block;
   font-weight: 400;
   margin-right: 0.04em;
-  transition: transform 0.5s cubic-bezier(0.77, 0, 0.18, 1);
+  transition: transform 0.5s var(--ease);
 }
 .nav a.is-active .nav__slash,
 .is-home .nav a:hover .nav__slash {
@@ -402,17 +397,18 @@ button {
      only shows when the page is tall enough to reach up to the nav. */
   margin-top: clamp(1.5rem, 5vh, 3.5rem);
 }
-.about__text em {
-  font-style: normal;
-  background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 92% / 100% 1px;
+/* Text links underline themselves on hover, left to right (here and in /contact's list). */
+.about__text a,
+.links a {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 92% / 0% 1px;
+  transition: background-size 0.5s var(--ease);
+}
+.about__text a:hover,
+.links a:hover {
+  background-size: 100% 1px;
 }
 .about__text a {
   color: var(--accent);
-  background: linear-gradient(currentColor, currentColor) no-repeat 0 92% / 0% 1px;
-  transition: background-size 0.5s cubic-bezier(0.77, 0, 0.18, 1);
-}
-.about__text a:hover {
-  background-size: 100% 1px;
 }
 
 /* Small label/value pairs: facts under /about. */
@@ -429,7 +425,7 @@ button {
 
 /* ---------- links: the list in /contact ---------- */
 
-/* Just label + link, no lines or boxes. The link underlines on hover, like the one in /about. */
+/* Just label + link, no lines or boxes. The link underlines on hover (see .about__text a). */
 .links {
   list-style: none;
   display: grid;
@@ -441,18 +437,10 @@ button {
   align-items: baseline;
   gap: 1rem;
 }
-.links .mono {
-  font-size: 0.75rem;
-}
 .links a {
   justify-self: start;
   font-size: clamp(1.25rem, 2.4vw, 2rem);
   letter-spacing: -0.02em;
-  background: linear-gradient(currentColor, currentColor) no-repeat 0 92% / 0% 1px;
-  transition: background-size 0.5s cubic-bezier(0.77, 0, 0.18, 1);
-}
-.links a:hover {
-  background-size: 100% 1px;
 }
 
 /* ---------- work: "tech", three lists side by side, each running downwards ---------- */
@@ -485,11 +473,9 @@ button {
   }
 }
 
+/* The .mono labels over each list (h3s, so unbold them). */
 .tech__label {
-  font-family: var(--mono);
-  font-size: 0.75rem;
   font-weight: 400;
-  letter-spacing: 0.08em;
   margin-bottom: 0.9rem;
 }
 /* Same text size as the links in /contact. */
@@ -508,9 +494,8 @@ button {
    right, each either one tall photo (.is-tall) or two stacked; every photo is 3:4.
    --h is the box's height and --gap the space between photos. The box (three stacked
    pairs and one tall photo) is about 1.9x as wide as tall, so --h is capped by the
-   screen's width as well as its height. */
-/* Set on the page, not the photo box, so the text below can size itself from them too.
-   --w is the photo box's width. */
+   screen's width as well as its height. --w is the box's width. They're set on the page,
+   not the box, so the text below can size itself from them too. */
 .nana {
   --gap: clamp(6px, 0.9vw, 14px);
   --h: min(calc((100vw - 4rem - 3 * var(--gap)) / 1.875), calc(100svh - 24rem));
@@ -619,7 +604,6 @@ button {
 .contact__sign {
   color: var(--muted);
 }
-
 
 /* ---------- 3d cat ---------- */
 

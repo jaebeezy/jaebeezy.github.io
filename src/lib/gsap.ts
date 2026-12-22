@@ -9,11 +9,8 @@ gsap.registerPlugin(SplitText, ScrambleTextPlugin, useGSAP);
 
 export { gsap, SplitText, useGSAP };
 
-/** Media query used with gsap.matchMedia(): animations only run when it matches. */
-export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
-
-export const prefersReducedMotion = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-export const hasFinePointer = () =>
-  window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+/** Words "ink in" one after another, like reading along (the intro text on /about and /work). */
+export function inkIn(target: string) {
+  const split = SplitText.create(target, { type: "words" });
+  return gsap.from(split.words, { opacity: 0.1, y: 12, duration: 0.8, stagger: 0.022, ease: "power2.out" });
+}

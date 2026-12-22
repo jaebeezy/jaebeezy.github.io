@@ -1,13 +1,23 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { MOTION_OK, gsap } from "../lib/gsap";
+import { gsap } from "../lib/gsap";
+import { canvasDpr, motionOK } from "../lib/media";
 import { setCursorLabel } from "../lib/cursor";
 import { canvasEvents } from "../lib/canvasEvents";
 import { PetCounter } from "./PetCounter";
 
 /** Where the pet count is kept between visits (per browser). */
 const PETS_KEY = "nana-pets";
+
+const loadPets = () => Number(localStorage.getItem(PETS_KEY)) || 0;
+const savePets = (n: number) => {
+  try {
+    localStorage.setItem(PETS_KEY, String(n));
+  } catch {
+    // Private mode etc.: the count still works for this visit, it just isn't kept.
+  }
+};
 /** The pet that opens the secret /nana page. */
 const SECRET_PET = 7;
 
@@ -69,13 +79,11 @@ interface HeadProps {
   spin: RefObject<THREE.Group | null>;
   ready: boolean;
   animate: boolean;
-  /** False while another view is showing: the cat is hidden, so it ignores the pointer. */
-  active: boolean;
   onPet: () => void;
 }
 
 /** The cat head, built from primitives so it can be lit, rotated and animated in real 3D. */
-function CatHead({ pointer, spin, ready, animate, active, onPet }: HeadProps) {
+function CatHead({ pointer, spin, ready, animate, onPet }: HeadProps) {
   const look = useRef<THREE.Group>(null);
   const eyeL = useRef<THREE.Mesh>(null);
   const eyeR = useRef<THREE.Mesh>(null);
@@ -86,8 +94,7 @@ function CatHead({ pointer, spin, ready, animate, active, onPet }: HeadProps) {
   // Pop in with a springy scale once the preloader has lifted.
   useEffect(() => {
     const group = spin.current;
-    if (!group || !ready) return;
-    if (!animate) return;
+    if (!group || !ready || !animate) return;
     const tween = gsap.fromTo(
       group.scale,
       { x: 0, y: 0, z: 0 },
@@ -154,13 +161,11 @@ function CatHead({ pointer, spin, ready, animate, active, onPet }: HeadProps) {
       ref={spin}
       scale={animate ? 0 : 1}
       onPointerOver={(e) => {
-        if (!active) return;
         e.stopPropagation();
         setCursorLabel(HOVER_LABEL);
       }}
       onPointerOut={() => setCursorLabel(null)}
       onClick={(e) => {
-        if (!active) return;
         e.stopPropagation();
         onPet();
       }}
@@ -243,23 +248,22 @@ function CatHead({ pointer, spin, ready, animate, active, onPet }: HeadProps) {
   );
 }
 
-/** A 3D cat that turns to face your cursor. Click it for a spin. */
 interface CatProps {
   ready: boolean;
-  active?: boolean;
   /** Called on the SECRET_PET-th pet. */
   onSecret?: () => void;
 }
 
-export default function Cat({ ready, active = true, onSecret }: CatProps) {
+/** A 3D cat that turns to face your cursor. Click it for a spin. */
+export default function Cat({ ready, onSecret }: CatProps) {
   const root = useRef<HTMLDivElement>(null);
   const pointer = useRef<Pointer>(null);
   const spin = useRef<THREE.Group>(null);
   // Read once: the app root always exists by the time this lazy chunk renders.
   const [eventRoot] = useState(() => document.getElementById("root")!);
   const [visible, setVisible] = useState(true);
-  const [animate] = useState(() => window.matchMedia(MOTION_OK).matches);
-  const [pets, setPets] = useState(() => Number(localStorage.getItem(PETS_KEY)) || 0);
+  const [animate] = useState(motionOK);
+  const [pets, setPets] = useState(loadPets);
   const lastPets = useRef(pets);
 
   // Reaching the secret pet by petting (not by loading the page with that count saved).
@@ -270,11 +274,7 @@ export default function Cat({ ready, active = true, onSecret }: CatProps) {
     // Finding the secret page starts her count over. Only the saved count is reset: she
     // unmounts as /nana swaps in (see App), and comes back reading 0. Resetting the live
     // count too would roll the orb back to 0 on screen first.
-    try {
-      localStorage.setItem(PETS_KEY, "0");
-    } catch {
-      // Private mode etc.: nothing saved to reset.
-    }
+    savePets(0);
     onSecret?.();
   }, [pets, onSecret]);
 
@@ -294,11 +294,6 @@ export default function Cat({ ready, active = true, onSecret }: CatProps) {
     };
   }, []);
 
-  // Clear the "pet" label if the cat hides while the pointer is on it.
-  useEffect(() => {
-    if (!active) setCursorLabel(null);
-  }, [active]);
-
   // True while she's twirling from the last pet. Clicks in that time don't count.
   const spinning = useRef(false);
 
@@ -306,13 +301,8 @@ export default function Cat({ ready, active = true, onSecret }: CatProps) {
     // A pet only counts once she's done spinning from the last one.
     if (spinning.current) return;
     setPets((n) => {
-      const next = n + 1;
-      try {
-        localStorage.setItem(PETS_KEY, String(next));
-      } catch {
-        // Private mode etc.: still counts for this visit.
-      }
-      return next;
+      savePets(n + 1);
+      return n + 1;
     });
     twirl();
   };
@@ -334,13 +324,11 @@ export default function Cat({ ready, active = true, onSecret }: CatProps) {
   return (
     <div className="cat" ref={root} aria-hidden="true">
       <Canvas
-        // Phones have 3x screens; rendering WebGL at 1.5x looks the same at this size
-        // and is about half the pixels of 2x.
-        dpr={window.matchMedia("(pointer: coarse)").matches ? [1, 1.5] : [1, 2]}
+        dpr={canvasDpr()}
         flat
         camera={{ position: [0, 0, 6.5], fov: 32 }}
         gl={{ alpha: true, antialias: true }}
-        frameloop={animate && visible && active ? "always" : "demand"}
+        frameloop={animate && visible ? "always" : "demand"}
         // The canvas ignores the mouse (see .cat in styles.css) so it never blocks the
         // page under it; pointer events are read from the app root instead.
         eventSource={eventRoot}
@@ -349,7 +337,7 @@ export default function Cat({ ready, active = true, onSecret }: CatProps) {
         <ambientLight intensity={1.1} />
         <directionalLight position={[-3, 4, 5]} intensity={1.9} />
         <directionalLight position={[3, 1, -4]} intensity={1.2} color="#ffe2b8" />
-        <CatHead pointer={pointer} spin={spin} ready={ready} animate={animate} active={active} onPet={pet} />
+        <CatHead pointer={pointer} spin={spin} ready={ready} animate={animate} onPet={pet} />
       </Canvas>
       <span className="cat__shadow" />
       <PetCounter
@@ -357,11 +345,7 @@ export default function Cat({ ready, active = true, onSecret }: CatProps) {
         animate={animate}
         onReset={() => {
           setPets(0);
-          try {
-            localStorage.setItem(PETS_KEY, "0");
-          } catch {
-            // Private mode etc.
-          }
+          savePets(0);
         }}
       />
     </div>
