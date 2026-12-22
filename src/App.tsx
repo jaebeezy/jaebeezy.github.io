@@ -12,7 +12,7 @@ import { About } from "./components/About";
 import { Work } from "./components/Work";
 import { Contact } from "./components/Contact";
 import { Nana } from "./components/Nana";
-import { Fun } from "./components/Fun";
+// import { Fun } from "./components/Fun";
 
 // three.js is heavy, so the cat loads in its own chunk after the page is up.
 const Cat = lazy(() => import("./components/Cat"));
