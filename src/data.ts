@@ -19,7 +19,7 @@ export interface ContactLink {
 }
 
 export const RESUME_URL =
-  "https://docs.google.com/document/d/1v2IGFh02mToen-nGwlNMKEI0G7C10LtrTYYfHjQHBpY/edit?usp=sharing";
+  "https://docs.google.com/document/d/1WIhfQZltEw5Y7DUr16lbPeftowfpxAJJYEAi4Dp5fcE/edit?usp=sharing";
 
 export const contactLinks: ContactLink[] = [
   { label: "email", value: "jae9youngchoi@gmail.com", href: "mailto:jae9youngchoi@gmail.com" },
